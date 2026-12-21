@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Худалдан авах · Гэр бүлийн тэмцээн</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170f45;--ink:#fff8ec;--mute:#b9b3e8;--red:#ff4d5e;--gold:#ffc93c;--grn:#3ddc97;--card:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 120%,#3a2a9a 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+h1,h2{font-family:Rubik,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:32px;font-weight:800}
+h2{font-size:22px;margin-top:1.2em}
+.mute{color:var(--mute)}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:18px 0}
+.price{font-family:Rubik;font-weight:800;font-size:40px;color:var(--gold)}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.2em 0}
+button,.btn{display:block;width:100%;font:700 19px Rubik,sans-serif;color:var(--ink);background:var(--red);border:0;border-radius:14px;padding:16px;cursor:pointer;text-align:center;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+button.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
+input{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:#fff;color:#170f45;margin:6px 0 14px}
+label{font-size:15px}
+.qr{display:block;margin:10px auto;width:240px;height:240px;background:#fff;border-radius:12px;padding:10px;image-rendering:pixelated}
+.qrph{display:grid;place-items:center;margin:10px auto;width:240px;height:240px;background:#fff;color:#170f45;border-radius:12px;text-align:center;font-family:Rubik;padding:20px}
+.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.banks a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:#fff;color:#170f45;text-decoration:none;font-size:12px;text-align:center;line-height:1.2}
+.banks img{width:44px;height:44px;border-radius:10px;object-fit:contain}
+.code{font-family:Rubik;font-weight:800;font-size:56px;letter-spacing:.12em;color:var(--gold);text-align:center;margin:8px 0;user-select:all}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:12px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#170f45;display:grid;place-items:center;font-family:Rubik;font-weight:800}
+.url{font-family:Rubik;color:var(--gold);word-break:break-all}
+.err{background:rgba(255,77,94,.18);border:2px solid var(--red);border-radius:12px;padding:10px 14px;margin:12px 0}
+.test{background:#ffe066;color:#170f45;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+.wait{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px 0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--gold);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div id="testbar" class="test" hidden>Туршилтын горим: жинхэнэ мөнгө татагдахгүй.</div>
+  <h1>Гэр бүлийн тэмцээн</h1>
+  <p class="mute">Ухаалаг зурагтаараа, нэг пультаар бүх гэр бүлээрээ тоглох шинэ жилийн тоглоом.</p>
+
+  <section id="s-intro">
+    <div class="card">
+      <div class="price" id="price">9,900₮</div>
+      <div class="mute">нэг гэр бүлд, нэг удаа төлнө</div>
+      <ul>
+        <li>2–8 тоглогч, хүүхэд томчууд хамт</li>
+        <li>4 үе: асуулт хариулт, санах ой, хурдан тооцоо, цагийн мэдрэмж</li>
+        <li>Оноог тоглоом өөрөө тоолно</li>
+        <li>Нэг код 3 хүртэл зурагт, төхөөрөмж дээр ажиллана</li>
+        <li>Апп суулгах шаардлагагүй: зурагтын браузерт нээнэ</li>
+      </ul>
+    </div>
+    <label for="phone">Утасны дугаар (заавал биш, код алдвал сэргээхэд хэрэгтэй)</label>
+    <input id="phone" inputmode="numeric" maxlength="8" placeholder="99112233" autocomplete="tel">
+    <button id="buy">QPay-ээр худалдан авах</button>
+    <div id="err" class="err" hidden></div>
+    <p class="mute" id="closed" hidden>Худалдаа удахгүй нээгдэнэ.</p>
+  </section>
+
+  <section id="s-pay" hidden>
+    <h2>Төлбөр төлөх</h2>
+    <p>Банкныхаа аппыг сонгож төлнө үү. Өөр утсаар QR уншуулж бас болно.</p>
+    <div id="banks" class="banks"></div>
+    <div id="qrbox"></div>
+    <div class="wait"><span class="dot"></span><span>Төлбөр орохыг хүлээж байна…</span></div>
+    <button id="mockpay" class="sec" hidden>Туршилт: төлбөр орсон мэт болгох</button>
+    <div id="err2" class="err" hidden></div>
+  </section>
+
+  <section id="s-done" hidden>
+    <h2>Баярлалаа! Таны тоглоомын код:</h2>
+    <div class="code" id="code">------</div>
+    <p class="mute" style="text-align:center">Энэ кодыг хадгалаарай. Дэлгэцийн зураг авч болно.</p>
+    <h2>Зурагтандаа нээх</h2>
+    <ol class="steps">
+      <li>Зурагтынхаа браузерыг нээнэ: LG дээр «Web Browser», Samsung дээр «Internet», Android TV дээр Chrome.</li>
+      <li>Хаягийн мөрөнд <span class="url" id="gameurl"></span> гэж бичнэ.</li>
+      <li>Дэлгэц дээр гарах товчлуураар кодоо оруулна.</li>
+      <li>Хуудсыг «Bookmark» хийвэл дараа нь нэг товчоор нээнэ. Код дахин асуухгүй.</li>
+    </ol>
+    <button class="sec" id="again">Өөр код худалдан авах</button>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var API=(window.GAME_API||'').replace(/\/+$/,'');
+  var $=function(id){return document.getElementById(id)};
+  var show=function(id){['s-intro','s-pay','s-done'].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)};
+  var gameUrl=location.origin+location.pathname.replace(/buy\.html$/,'');
+  $('gameurl').textContent=gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  var poll=0, orderId=null;
+
+  function say(el,msg){$(el).textContent=msg;$(el).hidden=!msg}
+  function api(path,opt){
+    return fetch(API+path,opt).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||'Алдаа гарлаа');return d})});
+  }
+  function safeLink(u){return /^(https?:|[a-z][a-z0-9+.-]*:\/\/)/i.test(u)&&!/^(javascript|data|vbscript):/i.test(u)?u:null}
+
+  function renderPay(o){
+    $('testbar').hidden=o.mode==='live';
+    var banks=$('banks');banks.textContent='';
+    (o.urls||[]).forEach(function(u){
+      var href=safeLink(u.link||'');if(!href)return;
+      var a=document.createElement('a');a.href=href;a.rel='noopener';
+      if(u.logo&&/^https:/.test(u.logo)){var i=document.createElement('img');i.src=u.logo;i.alt='';a.appendChild(i)}
+      var t=document.createElement('span');t.textContent=u.description||u.name||'Банк';a.appendChild(t);
+      banks.appendChild(a);
+    });
+    banks.hidden=!banks.children.length;
+    var box=$('qrbox');box.textContent='';
+    if(o.qr_image){var img=document.createElement('img');img.className='qr';img.alt='QPay QR код';img.src='data:image/png;base64,'+o.qr_image;box.appendChild(img)}
+    else{var d=document.createElement('div');d.className='qrph';d.textContent='Туршилтын захиалга. Доорх товчоор төлбөр орсон мэт болгоно.';box.appendChild(d)}
+    $('mockpay').hidden=o.mode!=='mock';
+    show('s-pay');
+  }
+  function renderDone(o){
+    clearTimeout(poll);
+    $('code').textContent=o.code;
+    $('testbar').hidden=o.mode==='live';
+    show('s-done');
+  }
+  function check(){
+    if(!orderId)return;
+    api('/api/order/'+orderId).then(function(o){
+      say('err2','');
+      if(o.status==='PAID'&&o.code){renderDone(o);return}
+      poll=setTimeout(check,3000);
+    }).catch(function(e){say('err2',e.message);poll=setTimeout(check,6000)});
+  }
+  function resume(id){
+    orderId=id;
+    api('/api/order/'+id).then(function(o){if(o.status==='PAID'&&o.code)renderDone(o);else{renderPay(o);poll=setTimeout(check,3000)}})
+      .catch(function(){localStorage.removeItem('gb_order');orderId=null;show('s-intro')});
+  }
+
+  if(!API){$('buy').hidden=true;$('closed').hidden=false;return}
+  api('/api').then(function(i){
+    $('price').textContent=Number(i.price).toLocaleString('en-US')+'₮';
+    $('testbar').hidden=i.mode==='live';
+  }).catch(function(){});
+
+  $('buy').addEventListener('click',function(){
+    var b=this;b.disabled=true;say('err','');
+    api('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})})
+      .then(function(o){orderId=o.id;try{localStorage.setItem('gb_order',o.id)}catch(e){}renderPay(o);poll=setTimeout(check,3000)})
+      .catch(function(e){say('err',e.message)})
+      .then(function(){b.disabled=false});
+  });
+  $('mockpay').addEventListener('click',function(){
+    api('/api/test/pay/'+orderId,{method:'POST'}).then(function(o){if(o.code)renderDone(o)}).catch(function(e){say('err2',e.message)});
+  });
+  $('again').addEventListener('click',function(){try{localStorage.removeItem('gb_order')}catch(e){}orderId=null;show('s-intro')});
+
+  var saved=null;try{saved=localStorage.getItem('gb_order')}catch(e){}
+  if(saved)resume(saved);
+})();
+</script>
+</body>
+</html>

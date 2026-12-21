@@ -1,0 +1,17 @@
+# Хүсвэл командын мөрөөр байршуулах: npx wrangler deploy
+name = "shinejil-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+MODE = "mock"          # mock | sandbox | live
+PRICE = "9900"
+ALLOWED_ORIGIN = "https://richsuzy89-debug.github.io"
+
+# npx wrangler kv namespace create DB  гэж үүсгээд id-г энд бичнэ
+[[kv_namespaces]]
+binding = "DB"
+id = "REPLACE_WITH_KV_ID"
+
+# Нууц утгууд (wrangler secret put ...):
+#   ADMIN_KEY, CALLBACK_SECRET, QPAY_USERNAME, QPAY_PASSWORD, QPAY_INVOICE_CODE
