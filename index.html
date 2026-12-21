@@ -26,7 +26,8 @@ button,.btn{font:inherit;font-family:Rubik,sans-serif;font-weight:700;color:var(
 button.pri{background:var(--red);border-color:var(--red)}
 .f:focus,.f.on{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--gold),0 0 1.4em rgba(255,201,60,.55);transform:scale(1.06)}
 .row{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;align-items:center}
-.hint{position:fixed;bottom:2vh;left:0;right:0;font-size:.7em;color:var(--mute);z-index:3}
+.hint{position:fixed;bottom:2vh;left:0;right:0;font-size:.7em;color:var(--mute);z-index:3;pointer-events:none}
+.grid.many{margin:1.5vh 0}.grid.many .pc{padding:.6vw 1vw;gap:.35vw}.grid.many .av{font-size:.8em}.grid.many .pc button{font-size:.72em;padding:.25em .5em}
 .k{display:inline-block;padding:0 .4em;border-radius:.3em;background:rgba(255,255,255,.15);font-family:Rubik;color:var(--ink)}
 .av{width:2.4em;height:2.4em;border-radius:50%;display:inline-grid;place-items:center;font-family:Rubik;font-weight:800;color:#170f45;font-size:1.2em;flex:none;box-shadow:inset 0 -.25em 0 rgba(0,0,0,.18)}
 .av.big{font-size:3em}
@@ -44,9 +45,18 @@ button.pri{background:var(--red);border-color:var(--red)}
 input{font:inherit;font-size:1em;padding:.4em .8em;border-radius:.6em;border:.18em solid rgba(255,255,255,.3);background:#fff;color:#170f45;width:min(60vw,700px);text-align:center}
 input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--gold)}
 /* game */
-.top{position:fixed;top:2vh;left:3vw;right:3vw;display:flex;justify-content:space-between;align-items:center;z-index:3;font-size:.85em}
-.who{display:flex;align-items:center;gap:.6em;font-family:Rubik;font-weight:700}
-.who .av{font-size:.7em}
+.top{position:fixed;top:2vh;left:3vw;right:3vw;display:flex;justify-content:space-between;align-items:flex-start;gap:1.5vw;z-index:3;font-size:.85em}
+.who{--pc:var(--gold);display:flex;align-items:center;gap:.55em;font-family:Rubik;font-weight:700;padding:.22em .35em .22em .25em;border-radius:2em;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(10,6,40,.65));border:.14em solid var(--pc);box-shadow:0 .4em 1.4em rgba(0,0,0,.4),0 0 .9em var(--pc);flex:none;animation:pop .5s backwards}
+.who .av{font-size:.95em}
+.who>span:not(.av){line-height:1.05;font-size:1.15em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{display:block;font:700 .5em Nunito,sans-serif;color:var(--pc);letter-spacing:.14em;text-transform:uppercase}
+.who>b{margin-left:.3em;padding:.12em .6em;border-radius:1em;background:var(--pc);color:#170f45;font-size:1.1em}
+.top .tx{padding:.35em 1em;border-radius:1em;background:rgba(10,6,40,.6);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.pbar{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em;flex:1;font-size:.6em;padding-top:.3em}
+.chip{--pc:#fff;display:flex;align-items:center;gap:.35em;padding:.15em .75em .15em .18em;border-radius:2em;background:rgba(10,6,40,.6);border:.14em solid rgba(255,255,255,.14);opacity:.75;white-space:nowrap;font-weight:700}
+.chip .av{font-size:.75em}.chip .nm{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
+.chip b{color:var(--gold);font-family:Rubik}.chip em{color:var(--grn);font-style:normal;margin-left:.25em}
+.chip.on{border-color:var(--pc);opacity:1;box-shadow:0 0 .8em var(--pc);transform:scale(1.08)}
 .bar{position:fixed;top:0;left:0;height:1vh;background:var(--gold);z-index:4;transition:width .1s linear}
 .q{font-family:Rubik;font-weight:700;font-size:clamp(24px,3.2vw,68px);line-height:1.15;max-width:24ch;margin-bottom:4vh}
 .dia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:1.2vw;width:min(90vw,1500px);align-items:center}
@@ -146,6 +156,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 /* ===== Баярын загвар ===== */
 .hb{position:fixed;left:2vw;bottom:2.5vh;z-index:6;font-size:.7em;padding:.45em 1em;display:none}
 .hb.on{display:block}
+.vbtn{position:fixed;right:2vw;bottom:2.5vh;z-index:6;font-size:.7em;padding:.45em 1em}
 .tsc{display:flex;gap:1.6vw;align-items:stretch}
 .tp{--tc:var(--red);display:flex;align-items:center;gap:.7em;padding:.2em 1.1em;border-radius:1em;border:.18em solid var(--tc);background:rgba(10,6,40,.55);font:800 1.3em Rubik,sans-serif;color:var(--tc);transition:transform .3s,box-shadow .3s}
 .tp b{font-size:1.7em;color:var(--ink)}
@@ -453,7 +464,7 @@ addEventListener('keydown',e=>{
  if(ae&&ae.tagName==='INPUT'&&!(n==='up'||n==='down'||e.key==='Enter'||e.key==='Escape'||e.keyCode===461||e.keyCode===10009))return;
  e.preventDefault();
  if(n==='back'){ if(document.querySelector('.ov')){closeOv();return} if(S.phase!=='title'&&S.phase!=='setup'){pauseMenu();return} }
- if(keyFn&&keyFn(n)!==false)return;
+ if(keyFn&&!document.querySelector('.ov')&&keyFn(n)!==false)return;
  if(n==='ok'){ if(ae&&ae.classList.contains('f'))ae.click(); return }
  if(['up','down','left','right'].includes(n))nav(n);
 });
@@ -494,7 +505,7 @@ function setup(){
  if(!S.players.length){for(let i=0;i<4;i++)S.players.push(newPlayer(i))}
  const n=S.players.length;
  app.innerHTML=`<h2>Хэн хэн тоглох вэ?</h2><p class="mute">Нэр дээр нь OK дарж солино. Хүүхдэд тоглоом илүү хялбар, хугацаа илүү урт өгнө.</p>
- <div class="grid">${S.players.map((p,i)=>`<div class="pc">${av(p,'')}<button class="f" data-a="pickName" data-v="${i}">${esc(p.name)}</button>
+ <div class="grid${n>4?' many':''}">${S.players.map((p,i)=>`<div class="pc">${av(p,'')}<button class="f" data-a="pickName" data-v="${i}">${esc(p.name)}</button>
  <button class="f" data-a="kid" data-v="${i}">${p.kid?'Хүүхэд':'Том хүн'}</button>${n>2?`<button class="f x" data-a="del" data-v="${i}">Хасах</button>`:''}</div>`).join('')}</div>
  <div class="row">${n<8?'<button class="f" data-a="add">+ Тоглогч нэмэх</button>':''}<button class="f pri" id="go" data-a="start">Эхлэх (${n} тоглогч)</button></div>
  ${hint('2–8 хүн тоглоно. <span class="k">BACK</span> товчоор цонх хаана')}`;
@@ -517,7 +528,7 @@ function teamName(i){
  ov.querySelector('#tn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();e.preventDefault();ACT.typedTeam(String(i))}});
  ov.querySelector('.ng .f').focus();
 }
-function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.remove());}
+function closeOv(){document.querySelectorAll('.ov').forEach(o=>{const c=o._cancel;o._cancel=null;o.remove();c&&c()});}
 
 function start(){
  S.players.forEach(p=>p.score=0);S.played={};S.wlev=0;S.games=0;S.started=true;S.wpool=null;S.spool=null;pool={k:shuffle(QK),a:shuffle(QA)};menu();
@@ -547,7 +558,9 @@ function handoff(){
  <p class="mute">Удирдлагаа аваад бэлэн болмогц OK дар.${p.kid?' (Хүүхдийн түвшин)':''}</p><button class="f pri" data-a="play" style="margin-top:3vh">Бэлэн!</button>`;
  focusFirst();
 }
-function topBar(extra=''){return`<div class="top"><div class="who">${av(cur())}${esc(cur().name)}</div><div>${extra}</div></div>`}
+function whoPill(p,sub='ЭЭЛЖ'){return`<div class="who" style="--pc:${p.color}">${av(p)}<span><small>${sub}</small>${esc(p.name)}</span><b>${p.score}</b></div>`}
+function pbar(ci,gain){return S.players.length<2?'<div></div>':`<div class="pbar">${S.players.map((p,i)=>`<span class="chip${i===ci?' on':''}" style="--pc:${p.color}">${av(p)}<span class="nm">${esc(p.name)}</span><b>${p.score}${gain&&gain[i]?`<em>+${gain[i]}</em>`:''}</b></span>`).join('')}</div>`}
+function topBar(extra=''){return`<div class="top">${whoPill(cur())}${pbar(S.order[S.turn])}<div class="tx">${extra}</div></div>`}
 function finishTurn(pts,detail){
  clearAll();pts=Math.max(0,Math.round(pts));const p=cur();p.score+=pts;S.last[S.order[S.turn]]=pts;S.phase='result';
  app.innerHTML=`${av(p,'big')}<h2 style="margin-top:2vh">${esc(p.name)}</h2><p class="mute">${detail}</p><div class="big">+${pts}</div><p>Нийт оноо: <b class="gold">${p.score}</b></p>
@@ -564,13 +577,17 @@ function playQuiz(KB=QK,AB=QA,pk='k',pa='a',N=3){
   const q=pool[key].pop(),opts=shuffle([0,1,2,3]);const correct=opts.indexOf(0);let t0=performance.now(),done=false;
   app.innerHTML=`${topBar(`Асуулт ${qi+1}/${N} · <b class="gold">${pts}</b>`)}<div class="q">${esc(q[0])}</div>
   <div class="dia">${opts.map((o,i)=>`<div class="opt o${i}" data-a="ans" data-v="${i}"><span class="kk c${i}">${ARW[i]}</span><span>${esc(q[o+1])}</span></div>`).join('')}<div class="mid" id="tm">${T}</div></div>
-  ${hint('Сумаар эсвэл өнгөт товчоор хариулна')}`;
+  <button class="f vbtn" data-a="qvoice">🎤 Дуугаар хариулах</button>
+  ${hint('Сумаар эсвэл өнгөт товчоор хариулна · OK дарж дуугаар хэлнэ')}`;
   const answer=i=>{if(done)return;done=true;cancelAnimationFrame(raf);const left=Math.max(0,T-(performance.now()-t0)/1000);
    const els=app.querySelectorAll('.opt');els.forEach((e,j)=>e.classList.add(j===correct?'ok':j===i?'bad':'dim'));
-   if(i===correct){const g=100+Math.round(50*left/T);pts+=g;right++;sGood();$('#tm').textContent='+'+g}else{sBad();$('#tm').textContent=i<0?'Цаг дууслаа':'✗'}
+   if(i===correct){const g=100+Math.round(50*left/T);pts+=g;right++;sGood();$('#tm').textContent='+'+g}else{sBad();$('#tm').textContent=i===-1?'Цаг дууслаа':'✗'}
    later(()=>{qi++;qi<N?ask():finishTurn(pts,`${N} асуултаас ${right} зөв`)},1700)};
   ACT.ans=v=>answer(+v);
-  keyFn=n=>{if(n in DIRIDX){answer(DIRIDX[n]);return true}return true};
+  const voice=()=>{if(done)return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps};
+   voiceAnswer(q[1],ok=>{resume();answer(ok?correct:-2)},()=>{resume();raf=requestAnimationFrame(tick)})};
+  ACT.qvoice=voice;
+  keyFn=n=>{if(n in DIRIDX){answer(DIRIDX[n]);return true}if(n==='ok'){voice();return true}return true};
   const tick=()=>{const left=T-(performance.now()-t0)/1000;bar.style.width=Math.max(0,left/T*100)+'%';const el=$('#tm');if(el&&!done)el.textContent=Math.ceil(Math.max(0,left));if(left<=0)answer(-1);else raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
  };
@@ -664,11 +681,14 @@ function mathQ(kid){let a,b,op,ans;const r=(x,y)=>x+Math.floor(Math.random()*(y-
 function playMath(){
  const p=cur(),T=p.kid?45:30;let pts=0,ok=0,bad=0,q,t0=performance.now(),lock=false;
  app.innerHTML=`${topBar(`Оноо: <b class="gold" id="sc">0</b>`)}<div class="clock" id="mq" style="font-size:clamp(50px,8vw,170px)"></div><div class="fb" id="fb"></div>
- <div class="dia" id="mo" style="width:min(70vw,1100px)"></div>${hint('Сумаар зөв хариултыг сонго')}`;
+ <div class="dia" id="mo" style="width:min(70vw,1100px)"></div><button class="f vbtn" data-a="mvoice">🎤 Дуугаар хариулах</button>${hint('Сумаар зөв хариултыг сонго · OK дарж дуугаар хэлнэ')}`;
  const nq=()=>{q=mathQ(p.kid);$('#mq').textContent=q.text;$('#mo').innerHTML=q.opts.map((o,i)=>`<div class="opt o${i}" data-a="mans" data-v="${i}" style="justify-content:center"><span class="kk c${i}">${ARW[i]}</span><span style="font-size:1.4em">${o}</span></div>`).join('')+`<div class="mid" id="tm"></div>`};
  const ans=i=>{if(lock)return;if(q.opts[i]===q.ans){pts+=25;ok++;sGood();$('#fb').textContent='Зөв!';$('#fb').style.color='var(--grn)'}else{pts=Math.max(0,pts-10);bad++;sBad();$('#fb').textContent='Буруу';$('#fb').style.color='var(--red)'}$('#sc').textContent=pts;nq()};
  ACT.mans=v=>ans(+v);
- keyFn=n=>{if(n in DIRIDX)ans(DIRIDX[n]);return true};
+ const voice=()=>{if(lock)return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps;raf=requestAnimationFrame(tick)};
+  voiceAnswer(String(q.ans),ok=>{resume();ans(ok?q.opts.indexOf(q.ans):q.opts.findIndex(o=>o!==q.ans))},resume)};
+ ACT.mvoice=voice;
+ keyFn=n=>{if(n in DIRIDX)ans(DIRIDX[n]);else if(n==='ok')voice();return true};
  const tick=()=>{const left=T-(performance.now()-t0)/1000;bar.style.width=Math.max(0,left/T*100)+'%';const el=$('#tm');if(el)el.textContent=Math.ceil(Math.max(0,left));
   if(left<=0){lock=true;finishTurn(pts,`${ok} зөв, ${bad} буруу`)}else raf=requestAnimationFrame(tick)};
  nq();raf=requestAnimationFrame(tick);
@@ -781,9 +801,8 @@ function playWord(){
    h+=`<span class="xc l${rv?' r':''}" data-w=" ${cl.ws.join(' ')} ">${nums.has(k)?`<i>${nums.get(k)}</i>`:''}${kn?cl.ch:''}</span>`}
   return`<div class="xg" style="--cs:${cs};grid-template-columns:repeat(${cols},var(--cs))">${h}</div>`};
  const draw=()=>{const p=P();
-  app.innerHTML=`<div class="top"><div class="who">${av(p)}${esc(p.name)}-ийн ээлж</div><div>Сүлжээ <b class="gold">${lev}/${WLEV}</b></div></div>
+  app.innerHTML=`<div class="top">${whoPill(p)}${pbar(S.players.indexOf(p),gain)}<div class="tx">Сүлжээ <b class="gold">${lev}/${WLEV}</b></div></div>
   <div class="wone"><div>${gridHTML()}</div><div class="wside"><div class="fb" style="font-size:1em;min-height:1.3em">${esc(msgTxt)}</div>
-  <div class="sbk">${ord.map(i=>`<span class="${i===ord[turn%ord.length]?'me':''}">${esc(S.players[i].name)} <b>+${gain[i]}</b></span>`).join('')}</div>
   <button class="f" data-a="wpass" style="font-size:.75em">Алгасах</button></div></div>
   <div class="wcl">${cx.pl.map((x,i)=>solved.has(i)?`<button class="done" tabindex="-1">${x.no} ${x.d?'↓':'→'} ${esc(x.w)} · ${esc(S.players[solved.get(i)].name)}</button>`
    :`<button class="f" data-a="wclue" data-v="${i}"><span class="pt">${x.pts}</span>${x.no} ${x.d?'↓':'→'} ${esc(x.clue)} (${x.w.length})</button>`).join('')}</div>`;
@@ -839,7 +858,7 @@ const SPQ=[
 ['Гэрийн ханыг тойруулан бүсэлдэг олс','БҮСЛҮҮР'],['Туркийн нийслэл','АНКАРА'],['"Дайн ба энх" романы зохиолч','ТОЛСТОЙ'],['Хар балгасын туурь орших голын хөндий','ОРХОН'],
 ['Өрөөний температурт шингэн металл','МӨНГӨНУС'],['1988 оны зуны олимп болсон хот','СӨҮЛ'],['Луврын музей байдаг хот','ПАРИС']
 ];
-const WHEEL=[100,200,300,'Алгас',150,250,'Аз',500,'Алгас',200,150,'Аз'];
+const WHEEL=[100,200,300,'Алгас',150,250,400,500,'Аз',200,150,350];
 function playSpin(){
  if(!S.spool||!S.spool.length)S.spool=shuffle(SPQ);
  const q=S.spool.pop(),TN=S.teams.slice(),TC=['var(--red)','var(--blu)'],teams=[[],[]];
@@ -921,10 +940,10 @@ function announce(text,color,sub){document.querySelectorAll('.ann').forEach(e=>e
  tone(523,.12,'triangle',.12);setTimeout(()=>tone(659,.12,'triangle',.12),110);setTimeout(()=>tone(784,.22,'triangle',.12),220);
  try{const ss=window.speechSynthesis,v=ss&&ss.getVoices().find(v=>/^mn/i.test(v.lang));if(v){ss.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;ss.speak(u)}}catch(e){}}
 /* Хариултаа дуугаар хэлэх: дэмждэг бол яриа таних, үгүй бол хариуг нээж багууд өөрсдөө баталгаажуулна */
-function voiceAnswer(ans,cb){
- closeOv();const ov=document.createElement('div');ov.className='ov';ov.id='vo';let done=false,rec=null;
- const fin=ok=>{if(done)return;done=true;try{rec&&rec.abort()}catch(e){}closeOv();cb(ok)};
- const norm=t=>String(t).toUpperCase().replace(/Ё/g,'Е').replace(/[^А-ЯӨҮA-Z]/g,'');
+function voiceAnswer(ans,cb,cancel){
+ closeOv();const ov=document.createElement('div');ov.className='ov';ov.id='vo';let done=false,rec=null;ov._cancel=()=>{done=true;try{rec&&rec.abort()}catch(e){}cancel&&cancel()};
+ const fin=ok=>{if(done)return;done=true;ov._cancel=null;try{rec&&rec.abort()}catch(e){}closeOv();cb(ok)};
+ const norm=t=>String(t).toUpperCase().replace(/Ё/g,'Е').replace(/[^А-ЯӨҮA-Z0-9]/g,'');
  const reveal=heard=>{ov.innerHTML=`<h2>Зөв хариулт</h2><div class="vans">${esc(ans)}</div>${heard?`<p class="mute">Сонссон: «${esc(heard)}»</p>`:''}
   <p>Чангаар хэлсэн хариулт тань үүнтэй таарсан уу?</p><div class="row"><button class="f pri" data-a="vyes">✓ Зөв хэлсэн</button><button class="f" data-a="vno">✗ Буруу</button></div>`;ov.querySelector('.f').focus()};
  ACT.vyes=()=>fin(true);ACT.vno=()=>fin(false);ACT.vreveal=()=>reveal('');
