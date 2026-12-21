@@ -40,6 +40,10 @@ label{font-size:15px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--gold);animation:p 1s infinite alternate}
 @keyframes p{to{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.kv{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.kv span{width:96px;flex:none;font-size:13px}
+.kv b{flex:1;overflow-wrap:anywhere}
+.cp{display:inline-block;width:auto;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid rgba(255,255,255,.25)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -51,12 +55,12 @@ label{font-size:15px}
 
   <section id="s-tv" class="card" hidden>
     <h2 style="margin-top:0">Зурагтаа нээх</h2>
-    <p>Тоглоомын код байгаа бол оруулаад товч дарна. Зурагт дээр тоглоом шууд нээгдэнэ.</p>
-    <input id="tvcode" inputmode="numeric" maxlength="6" placeholder="6 оронтой код" autocomplete="one-time-code">
+    <p>Төлбөр төлсөн утасны дугаараа (эсвэл 6 оронтой кодоо) оруулаад товч дарна. Зурагт дээр тоглоом шууд нээгдэнэ.</p>
+    <input id="tvcode" inputmode="numeric" maxlength="8" placeholder="Утасны дугаар эсвэл код" autocomplete="tel">
     <button id="tvgo">Зурагтыг нээх</button>
     <div id="tvmsg" class="err" hidden></div>
     <p id="tvok" hidden style="font-family:Rubik;font-size:20px;color:var(--grn);text-align:center;margin:12px 0 0">Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.</p>
-    <p class="mute" id="tvbuy" style="margin:12px 0 0">Код байхгүй бол доороос худалдан авна. Төлбөр төлсний дараа зурагт автоматаар нээгдэнэ.</p>
+    <p class="mute" id="tvbuy" style="margin:12px 0 0">Төлөөгүй бол доороос худалдан авна. Төлбөр орсны дараа зурагт автоматаар нээгдэнэ.</p>
   </section>
 
   <section id="s-intro">
@@ -65,16 +69,35 @@ label{font-size:15px}
       <div class="mute">нэг гэр бүлд, нэг удаа төлнө</div>
       <ul>
         <li>2–8 тоглогч, хүүхэд томчууд хамт</li>
-        <li>5 үе: асуулт хариулт, санах ой, пультаар зааж хөдлөх, хурдан тооцоо, цагийн мэдрэмж</li>
+        <li>7 тоглоом: асуулт хариулт, санах ой, зааж үз, хурдан тооцоо, цагийн мэдрэмж, үгийн сүлжээ, азын хүрд</li>
         <li>Оноог тоглоом өөрөө тоолно</li>
-        <li>Нэг код 3 хүртэл зурагт, төхөөрөмж дээр ажиллана</li>
+        <li>Нэг худалдан авалт 3 хүртэл зурагт, төхөөрөмж дээр ажиллана</li>
         <li>Апп суулгах шаардлагагүй: зурагтын браузерт нээнэ</li>
       </ul>
     </div>
+    <div id="bankbox" hidden>
+      <h2>Дансаар шилжүүлэх</h2>
+      <div class="card" style="margin-top:8px">
+        <div class="kv"><span class="mute">Банк</span><b id="bkname"></b></div>
+        <div class="kv"><span class="mute">Данс</span><b id="bkacc"></b><button class="cp" data-copy="bkacc">Хуулах</button></div>
+        <div class="kv"><span class="mute">Хүлээн авагч</span><b id="bkholder"></b></div>
+        <div class="kv"><span class="mute">Дүн</span><b id="bkamt"></b><button class="cp" data-copy="bkamt">Хуулах</button></div>
+        <div class="kv"><span class="mute">Гүйлгээний утга</span><b class="gold">Таны утасны дугаар</b></div>
+      </div>
+      <p><b>Анхаар:</b> гүйлгээний утга дээр зөвхөн <b>8 оронтой утасны дугаараа</b> бичнэ. Төлбөр орсон даруйд энэ дугаараар тоглоом нээгдэнэ.</p>
+      <label for="bkphone">Гүйлгээний утгад бичсэн утасны дугаар</label>
+      <input id="bkphone" inputmode="numeric" maxlength="8" placeholder="99112233" autocomplete="tel">
+      <button id="bkcheck">Төлбөрөө төлсөн, шалгах</button>
+      <div id="bkwait" class="wait" hidden><span class="dot"></span><span>Төлбөр орохыг хүлээж байна… Ихэвчлэн 1-2 минут болно.</span></div>
+      <div id="bkerr" class="err" hidden></div>
+      <p class="mute" style="font-size:14px">Өмнө нь төлсөн бол дугаараа оруулаад товч дарахад шууд нээгдэнэ.</p>
+    </div>
+    <div id="qpaybox">
     <label for="phone">Утасны дугаар (заавал биш, код алдвал сэргээхэд хэрэгтэй)</label>
     <input id="phone" inputmode="numeric" maxlength="8" placeholder="99112233" autocomplete="tel">
     <button id="buy">QPay-ээр худалдан авах</button>
     <div id="err" class="err" hidden></div>
+    </div>
     <p class="mute" id="closed" hidden>Худалдаа удахгүй нээгдэнэ.</p>
   </section>
 
@@ -149,7 +172,7 @@ label{font-size:15px}
     if(tvId){var dt=$('donetv');dt.hidden=false;dt.textContent='Зурагттай холбож байна…';
       claimTv(o.code).then(function(){dt.textContent='Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.';$('s-tv').hidden=true})
         .catch(function(e){dt.style.color='var(--red)';dt.textContent=e.message+' Зурагт дээр кодоо пультаар оруулж болно.'});}
-    $('testbar').hidden=o.mode==='live';
+    $('testbar').hidden=o.mode==='live'||o.mode==='bank';
     show('s-done');
   }
   function check(){
@@ -168,19 +191,42 @@ label{font-size:15px}
 
   if(!API){$('buy').hidden=true;$('closed').hidden=false;return}
   if(tvId){
-    $('s-tv').hidden=false;$('tvcode').value=savedCode();
+    $('s-tv').hidden=false;$('tvcode').value=savedCode()||(function(){try{return localStorage.getItem('gb_phone')||''}catch(e){return''}})();
     $('tvgo').addEventListener('click',function(){
       var b=this,c=$('tvcode').value.replace(/\D/g,'');say('tvmsg','');
-      if(c.length!==6){say('tvmsg','6 оронтой код оруулна уу');return}
+      if(c.length!==6&&c.length!==8){say('tvmsg','8 оронтой утасны дугаар эсвэл 6 оронтой код оруулна уу');return}
       b.disabled=true;
-      claimTv(c).then(function(){try{localStorage.setItem('gb_code',c)}catch(e){}$('tvok').hidden=false;b.hidden=true;$('tvbuy').hidden=true;$('s-intro').hidden=true})
+      claimTv(c).then(function(){try{if(c.length===8)localStorage.setItem('gb_phone',c);else localStorage.setItem('gb_code',c)}catch(e){}$('tvok').hidden=false;b.hidden=true;$('tvbuy').hidden=true;$('s-intro').hidden=true})
         .catch(function(e){say('tvmsg',e.message)}).then(function(){b.disabled=false});
     });
   }
+  var bkPoll=0,bkUntil=0,bkPhone='';
   api('/api').then(function(i){
     $('price').textContent=Number(i.price).toLocaleString('en-US')+'₮';
-    $('testbar').hidden=i.mode==='live';
+    $('testbar').hidden=i.mode==='live'||i.mode==='bank';
+    if(i.mode==='bank'&&i.bank){
+      $('qpaybox').hidden=true;$('bankbox').hidden=false;
+      $('bkname').textContent=i.bank.name;$('bkacc').textContent=i.bank.account;$('bkholder').textContent=i.bank.holder;
+      $('bkamt').textContent=String(i.price);
+      try{$('bkphone').value=localStorage.getItem('gb_phone')||''}catch(e){}
+    }
   }).catch(function(){});
+  document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var t=$(b.getAttribute('data-copy')).textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Хуулсан'},function(){b.textContent=t})});
+  function bkCheck(){
+    api('/api/phone/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:bkPhone})}).then(function(d){
+      say('bkerr','');
+      if(d.paid&&d.code){$('bkwait').hidden=true;renderDone({code:d.code,mode:'bank'});return}
+      if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,5000);
+      else{$('bkwait').hidden=true;$('bkcheck').disabled=false;say('bkerr','Төлбөр хараахан ороогүй байна. Гүйлгээний утгад '+bkPhone+' гэж бичсэн эсэхээ шалгаад дахин оролдоно уу. Асуудал гарвал бидэнтэй холбогдоорой.')}
+    }).catch(function(e){say('bkerr',e.message);if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,8000)});
+  }
+  $('bkcheck').addEventListener('click',function(){
+    var p=$('bkphone').value.replace(/\D/g,'');
+    if(!/^[5-9]\d{7}$/.test(p)){say('bkerr','8 оронтой утасны дугаар оруулна уу');return}
+    bkPhone=p;try{localStorage.setItem('gb_phone',p)}catch(e){}
+    clearTimeout(bkPoll);bkUntil=Date.now()+15*60000;this.disabled=true;$('bkwait').hidden=false;say('bkerr','');bkCheck();
+  });
 
   $('buy').addEventListener('click',function(){
     var b=this;b.disabled=true;say('err','');

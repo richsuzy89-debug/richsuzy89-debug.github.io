@@ -750,7 +750,7 @@ function lockScreen(msg){
  app.innerHTML=`<h2>Утсаараа QR уншуулж тоглоомоо нээнэ үү</h2>
  <div class="lockw"><div style="max-width:34vw"><div class="lockq" id="lq"></div>
  <p id="lqm" style="font-size:.85em">Утасныхаа камераар уншуулна. Худалдаж аваагүй бол тэндээс шууд авна.</p></div>
- <div><p class="mute" style="font-size:.8em;margin:0">эсвэл кодоо пультаар оруулах</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ <div><p class="mute" style="font-size:.8em;margin:0">эсвэл утасны дугаар / кодоо пультаар оруулаад OK</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
  <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div></div>
  ${hint('Худалдан авах хаяг: <span class="gold">'+esc(short)+'</span>')}`;
  drawCode();focusFirst();newPair();
@@ -777,12 +777,12 @@ function pollPair(id,g){
   later(()=>pollPair(id,g),2500);
  }).catch(()=>later(()=>pollPair(id,g),5000));
 }
-function drawCode(){const e=$('#lc');if(e)e.textContent=(lockCode+'------').slice(0,6).replace(/-/g,'•')}
+function drawCode(){const e=$('#lc');if(!e)return;const n=lockCode.length>6?8:6;e.textContent=(lockCode+'--------').slice(0,n).replace(/-/g,'•')}
 function lockKey(v){
  if(lockBusy)return;
  if(v==='⌫'){lockCode=lockCode.slice(0,-1);drawCode();return}
- if(v==='OK'){if(lockCode.length===6)submitCode();return}
- if(lockCode.length<6){lockCode+=v;sTick();drawCode();if(lockCode.length===6)submitCode()}
+ if(v==='OK'){if(lockCode.length===6||lockCode.length===8)submitCode();return}
+ if(lockCode.length<8){lockCode+=v;sTick();drawCode();if(lockCode.length===8)submitCode()}
 }
 function submitCode(){
  lockBusy=true;const m=$('#lm');m.textContent='Шалгаж байна…';m.style.color='';

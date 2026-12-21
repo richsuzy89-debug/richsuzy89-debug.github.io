@@ -9,12 +9,16 @@
  *   POST /api/pair/new         Зурагт QR-т зориулж холболтын түр дугаар авна
  *   GET  /api/pair/:id         Зурагт утсаар холбогдсон эсэхийг асууна
  *   POST /api/pair/:id/claim   Утас кодоо илгээж зурагтыг нээнэ
+ *   POST /api/bank/ingest      Банкны орлогын SMS/мэйлийн текстийг хүлээж авна (X-Ingest-Key)
+ *   POST /api/phone/check      Утасны дугаараар төлсөн эсэхийг шалгаж код буцаана
+ *   POST /api/admin/credit     Гараар утасны дугаарт төлбөр бүртгэх
+ *   GET  /api/admin/bank       Сүүлд ирсэн банкны мессежүүд
  *   POST /api/admin/code       Гараар код үүсгэх (Messenger-ээр зарахад)
  *   GET  /api/admin/orders     Сүүлийн захиалгууд
  *   POST /api/test/pay/:id     Зөвхөн MODE=mock үед: төлбөр орсон мэт болгох
  *
  * Тохиргоо (Cloudflare → Worker → Settings → Variables):
- *   MODE            mock | sandbox | live
+ *   MODE            bank | mock | sandbox | live  (bank = дансаар шилжүүлэг)
  *   PRICE           үнэ төгрөгөөр, жишээ нь 9900
  *   ALLOWED_ORIGIN  тоглоомын хаяг, жишээ нь https://richsuzy89-debug.github.io
  *   ADMIN_KEY       (нууц) админ товчлуур
@@ -22,6 +26,8 @@
  *   QPAY_USERNAME   (нууц) QPay-ээс өгсөн client/username
  *   QPAY_PASSWORD   (нууц) QPay-ээс өгсөн нууц үг
  *   QPAY_INVOICE_CODE QPay-ээс өгсөн invoice_code
+ *   BANK_NAME, BANK_ACCOUNT, BANK_HOLDER   MODE=bank үед худалдан авагчид харуулах данс
+ *   INGEST_KEY      (нууц) SMS дамжуулагч аппын илгээх түлхүүр
  *   KV binding нэр: DB
  */
 
@@ -58,7 +64,32 @@ async function route(req, env) {
   const m = req.method;
   const mode = env.MODE || 'mock';
 
-  if (m === 'GET' && (p === '' || p === '/api')) return json({ ok: true, mode, price: price(env) });
+  if (m === 'GET' && (p === '' || p === '/api')) {
+    const info = { ok: true, mode, price: price(env) };
+    if (mode === 'bank') info.bank = { name: env.BANK_NAME || '', account: env.BANK_ACCOUNT || '', holder: env.BANK_HOLDER || '' };
+    return json(info);
+  }
+
+  if (m === 'POST' && p === '/api/bank/ingest') {
+    const key = req.headers.get('X-Ingest-Key') || url.searchParams.get('key') || '';
+    if (!env.INGEST_KEY || !safeEq(key, env.INGEST_KEY)) throw err(401, 'Түлхүүр буруу');
+    const ct = req.headers.get('Content-Type') || '';
+    let text = '';
+    if (ct.includes('json')) { const b = await readJson(req); text = String(b.text || b.message || b.body || b.msg || JSON.stringify(b)); }
+    else if (ct.includes('form')) { const f = await req.formData(); text = String(f.get('text') || f.get('message') || f.get('body') || [...f.values()].join(' ')); }
+    else text = await req.text();
+    return json(await ingestBankText(env, text.slice(0, 4000)));
+  }
+
+  if (m === 'POST' && p === '/api/phone/check') {
+    const body = await readJson(req);
+    const phone = normPhone(body.phone);
+    if (!phone) throw err(400, '8 оронтой утасны дугаар оруулна уу');
+    await rateLimit(env, req, 'phone', 120);
+    const rec = await env.DB.get('pay:' + phone, 'json');
+    if (!rec) return json({ paid: false });
+    return json({ paid: true, code: rec.code });
+  }
 
   if (m === 'POST' && p === '/api/order') return createOrder(req, env, url);
 
@@ -101,9 +132,11 @@ async function route(req, env) {
     const pair = await env.DB.get('pair:' + r[1], 'json');
     if (!pair) throw err(404, 'Зурагт дээрх QR-ийн хугацаа дууссан. Зурагтаа дахин ачаалаад шинэ QR уншуулна уу.');
     const body = await readJson(req);
-    const code = String(body.code || '').replace(/\D/g, '');
+    let code = String(body.code || body.phone || '').replace(/\D/g, '');
+    if (code.length === 11 && code.startsWith('976')) code = code.slice(3);
     await rateLimit(env, req, 'act', 30);
     const res = await activateDevice(env, code, pair.device);
+    if (code.length === 8) code = (await env.DB.get('pay:' + code, 'json')).code;
     await env.DB.put('pair:' + r[1], JSON.stringify({ ...pair, status: 'OK', code }), { expirationTtl: PAIR_TTL });
     return json(res);
   }
@@ -125,6 +158,17 @@ async function route(req, env) {
       const code = await issueCode(env, { source: 'manual', note: String(body.note || '').slice(0, 120) });
       return json({ code });
     }
+    if (m === 'POST' && p === '/api/admin/credit') {
+      const body = await readJson(req);
+      const phone = normPhone(body.phone);
+      if (!phone) throw err(400, 'Утасны дугаар буруу');
+      return json(await creditPhone(env, phone, Number(body.amount) || price(env), 'manual-' + Date.now(), 'manual'));
+    }
+    if (m === 'GET' && p === '/api/admin/bank') {
+      const list = await env.DB.list({ prefix: 'bankmsg:', limit: 1000 });
+      const names = list.keys.map(k => k.name).sort().reverse().slice(0, 100);
+      return json(await Promise.all(names.map(n => env.DB.get(n, 'json'))));
+    }
     if (m === 'GET' && p === '/api/admin/orders') {
       const list = await env.DB.list({ prefix: 'order:', limit: 1000 });
       const rows = await Promise.all(list.keys.map(k => env.DB.get(k.name, 'json')));
@@ -144,6 +188,7 @@ async function route(req, env) {
 /* ---------- Захиалга ---------- */
 
 async function createOrder(req, env, url) {
+  if ((env.MODE || 'mock') === 'bank') throw err(400, 'Дансаар шилжүүлэх горимд захиалга үүсгэхгүй');
   const body = await readJson(req);
   const phone = String(body.phone || '').replace(/\D/g, '').slice(0, 8);
   await rateLimit(env, req, 'order', 20);
@@ -228,14 +273,22 @@ async function issueCode(env, meta) {
 
 async function activate(req, env) {
   const body = await readJson(req);
-  const code = String(body.code || '').replace(/\D/g, '');
+  let code = String(body.code || '').replace(/\D/g, '');
+  if (code.length === 11 && code.startsWith('976')) code = code.slice(3);
   const device = String(body.device || '').slice(0, 64);
   await rateLimit(env, req, 'act', 30);
-  return json(await activateDevice(env, code, device));
+  const res = await activateDevice(env, code, device);
+  if (code.length === 8) res.code = (await env.DB.get('pay:' + code, 'json')).code;
+  return json(res);
 }
 
 async function activateDevice(env, code, device) {
-  if (code.length !== 6 || device.length < 8) throw err(400, '6 оронтой код оруулна уу');
+  if (code.length === 8) {
+    const rec = await env.DB.get('pay:' + code, 'json');
+    if (!rec) throw err(404, 'Энэ дугаараар төлбөр ороогүй байна. Гүйлгээний утгад дугаараа зөв бичсэн эсэхийг шалгана уу.');
+    code = rec.code;
+  }
+  if (code.length !== 6 || device.length < 8) throw err(400, '6 оронтой код эсвэл 8 оронтой утасны дугаар оруулна уу');
   const rec = await env.DB.get('code:' + code, 'json');
   if (!rec || rec.disabled) throw err(404, 'Код буруу байна');
   if (!rec.devices.includes(device)) {
@@ -245,6 +298,78 @@ async function activateDevice(env, code, device) {
     await env.DB.put('code:' + code, JSON.stringify(rec));
   }
   return { ok: true, devices: rec.devices.length, limit: DEVICE_LIMIT };
+}
+
+/* ---------- Дансаар шилжүүлэг ---------- */
+
+// 8 оронтой Монгол утасны дугаар (976 эсвэл +976-тай байж болно)
+export function normPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('976')) d = d.slice(3);
+  return /^[5-9]\d{7}$/.test(d) ? d : null;
+}
+
+// Банкны SMS/мэйлийн текстээс орлогын дүн, гүйлгээний утга дахь утасны дугаарыг олно
+export function parseBankText(text) {
+  const t = String(text).replace(/\u00a0/g, ' ');
+  const low = t.toLowerCase();
+  const res = { amount: null, phone: null, income: null };
+  if (/(зарлага|zarlaga|debit|withdraw)/i.test(t) && !/(орлого|orlogo|credit|income|орсон)/i.test(t)) res.income = false;
+  else res.income = true;
+  // Дүн: "9,900.00 MNT", "9900₮", "Orlogo: 9,900", "+9,900.00"
+  const amtRe = /([+]?\d{1,3}(?:[ ,'’]\d{3})+(?:\.\d{1,2})?|[+]?\d+(?:\.\d{1,2})?)\s*(mnt|₮|төг|tug|tөг)?/gi;
+  const cands = [];
+  let mm;
+  while ((mm = amtRe.exec(t))) {
+    const raw = mm[1]; const digitsOnly = raw.replace(/\D/g, '');
+    const val = parseFloat(raw.replace(/[+ ,'’]/g, ''));
+    if (!isFinite(val) || val <= 0) continue;
+    const before = low.slice(Math.max(0, mm.index - 25), mm.index);
+    const isBalance = /(үлдэгдэл|uldegdel|балан|balance|үлд\.?|uld\.?)\s*[:：]?\s*$/.test(before) || /(үлдэгдэл|uldegdel|balance)/.test(before.slice(-14));
+    const hasCur = !!mm[2];
+    const labeled = /(орлого|orlogo|дүн|dun|amount|орсон|credit|гүйлгээ|guilgee)\s*[:：]?\s*$/.test(before);
+    if (digitsOnly.length >= 8 && !hasCur && !raw.includes(',')) continue; // дугаар, данс
+    cands.push({ val, isBalance, score: (labeled ? 2 : 0) + (hasCur ? 1 : 0) + (raw.startsWith('+') ? 2 : 0) });
+  }
+  const good = cands.filter(c => !c.isBalance && c.score > 0).sort((a, b) => b.score - a.score);
+  if (good.length) res.amount = good[0].val;
+  // Утасны дугаар: эхлээд "утга" гэсэн үгийн ард, эс бөгөөс аль ч 8 оронтой дугаар
+  const utga = t.match(/(утга|utga|description|тайлбар|tailbar|memo)\s*[:：-]?\s*([^\n]{0,80})/i);
+  const findPhone = s => { const r = s && s.match(/(?<!\d)(?:\+?976[\s-]?)?([5-9]\d{3})[\s-]?(\d{4})(?!\d)/); return r ? r[1] + r[2] : null; };
+  res.phone = findPhone(utga && utga[2]) || findPhone(t);
+  return res;
+}
+
+async function ingestBankText(env, text) {
+  const id = new Date().toISOString() + '-' + randomId().slice(0, 6);
+  const parsed = parseBankText(text);
+  const ref = 'sms-' + (await sha(text)).slice(0, 24);
+  let result = 'ignored';
+  if (await env.DB.get('bankref:' + ref)) result = 'duplicate';
+  else if (parsed.income && parsed.phone && parsed.amount) {
+    if (parsed.amount >= price(env)) {
+      await creditPhone(env, parsed.phone, parsed.amount, ref, 'bank');
+      result = 'credited';
+    } else result = 'amount_too_low';
+  } else result = 'unparsed';
+  if (result !== 'duplicate') await env.DB.put('bankref:' + ref, '1', { expirationTtl: 3600 * 24 * 60 });
+  await env.DB.put('bankmsg:' + id, JSON.stringify({ id, text, parsed, result }), { expirationTtl: 3600 * 24 * 90 });
+  return { result, parsed };
+}
+
+async function creditPhone(env, phone, amount, ref, source) {
+  const key = 'pay:' + phone;
+  const rec = (await env.DB.get(key, 'json')) || { phone, payments: [] };
+  rec.payments.push({ amount, ref, at: new Date().toISOString(), source });
+  rec.total = rec.payments.reduce((s, x) => s + x.amount, 0);
+  if (!rec.code) rec.code = await issueCode(env, { source, phone });
+  await env.DB.put(key, JSON.stringify(rec));
+  return { ok: true, phone, code: rec.code, total: rec.total };
+}
+
+async function sha(text) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /* ---------- QPay ---------- */
