@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Шинэ жилийн тэмцээн</title>
-<meta name="claude:search" content="Ухаалаг зурагтын браузер дээр пультаар тоглодог шинэ жилийн party game. Гэр бүл, найз нөхөд 2-8 хүн 7 тоглоомоос сонгож тоглоно: үгийн сүлжээ, асуулт хариулт, азын хүрд, санах ой, зааж үз, хурдан тооцоо, цагийн мэдрэмж. Оноог тоглоом өөрөө тоолно.">
+<meta name="claude:search" content="Ухаалаг зурагтын браузер дээр удирдлагаар тоглодог шинэ жилийн party game. Гэр бүл, найз нөхөд 2-8 хүн 8 тоглоомоос сонгож тоглоно: үгийн сүлжээ, асуулт хариулт, азын хүрд, санах ой, зааж үз, хурдан тооцоо, цагийн мэдрэмж. Оноог тоглоом өөрөө тоолно.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -114,7 +114,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .wside{display:flex;flex-direction:column;align-items:center;gap:1.5vh;max-width:30vw}
 .wone+.wcl{position:fixed;top:59vh;left:3vw;right:3vw;width:auto}
 .pt{display:inline-block;background:var(--gold);color:#170f45;border-radius:.4em;padding:0 .4em;margin-inline-end:.5em;font-family:Rubik}
-.gm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw;width:min(92vw,1600px);margin:3vh 0}
+.gm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vw;width:min(94vw,1700px);margin:3vh 0}
 .gm button{display:flex;flex-direction:column;align-items:flex-start;gap:.4vh;text-align:start;padding:1.2vw 1.4vw;min-height:16vh}
 .gm small{color:var(--mute);font-family:Nunito,sans-serif;font-weight:700;font-size:.62em;line-height:1.3}
 .gm .cnt{font-size:.6em;color:var(--gold)}
@@ -126,12 +126,12 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .wbx span.cur{box-shadow:0 0 0 .35vh var(--gold)}
 .wkb{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.8vh;width:min(84vw,1100px)}
 .wkb button{padding:.2em 0;font-size:1.05em;min-height:0}
-.sq{position:fixed;top:7vh;left:4vw;right:4vw;font:700 clamp(20px,2.4vw,52px)/1.15 Rubik,sans-serif}
-.sb{position:fixed;top:17vh;left:3vw;right:3vw;display:flex;flex-wrap:wrap;justify-content:center;gap:.6vh 2.4vw}
+.sq{position:fixed;top:13vh;left:4vw;right:4vw;font:700 clamp(20px,2.4vw,52px)/1.15 Rubik,sans-serif}
+.sb{position:fixed;top:22vh;left:3vw;right:3vw;display:flex;flex-wrap:wrap;justify-content:center;gap:.6vh 2.4vw}
 .sw{display:flex;gap:.4vw}
 .sw span{width:min(6.4vh,4.6vw);height:min(8vh,5.8vw);border-radius:.25em;background:#fff8ec;display:grid;place-items:center;font:800 min(5vh,3.6vw)/1 Rubik,sans-serif;color:#170f45}
 .sw span.on{background:var(--gold)}.sw span.ty{background:#cfe9ff}.sw span.cur{background:#cfe9ff;box-shadow:0 0 0 .35vh var(--gold)}
-.sl{position:fixed;left:3vw;right:3vw;bottom:3vh;top:38vh;display:flex;gap:3vw;align-items:center}
+.sl{position:fixed;left:3vw;right:3vw;bottom:3vh;top:40vh;display:flex;gap:3vw;align-items:center}
 .whl{position:relative;height:min(56vh,40vw);aspect-ratio:1;flex:none}
 .whl svg{width:100%;height:100%;overflow:visible}
 #wg{transition:transform 4.2s cubic-bezier(.12,.6,.1,1)}
@@ -144,6 +144,23 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:2em auto 6em minmax(0,1fr) 3.5em}.step{width:42vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ===== Баярын загвар ===== */
+.hb{position:fixed;left:2vw;bottom:2.5vh;z-index:6;font-size:.7em;padding:.45em 1em;display:none}
+.hb.on{display:block}
+.tsc{display:flex;gap:1.6vw;align-items:stretch}
+.tp{--tc:var(--red);display:flex;align-items:center;gap:.7em;padding:.2em 1.1em;border-radius:1em;border:.18em solid var(--tc);background:rgba(10,6,40,.55);font:800 1.3em Rubik,sans-serif;color:var(--tc);transition:transform .3s,box-shadow .3s}
+.tp b{font-size:1.7em;color:var(--ink)}
+.tp.on{background:var(--tc);color:#170f45;transform:scale(1.1);box-shadow:0 0 2.2em var(--tc);animation:tpul 1.6s ease-in-out infinite}
+.tp.on b{color:#170f45}
+@keyframes tpul{50%{box-shadow:0 0 3.6em var(--tc)}}
+.ann{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none}
+.ann div{font:800 clamp(40px,7vw,150px)/1.05 Rubik,sans-serif;color:#fff;padding:.35em .9em;border-radius:.4em;background:var(--tc);box-shadow:0 0 0 .08em #fff,0 0 1.2em var(--tc),0 1em 3em rgba(0,0,0,.5);text-align:center;animation:annin 1.9s cubic-bezier(.2,.8,.2,1) both}
+.ann small{display:block;font-size:.38em;opacity:.9;margin-top:.2em}
+@keyframes annin{0%{opacity:0;transform:scale(.4) rotate(-4deg)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.mic{width:16vh;height:16vh;border-radius:50%;display:grid;place-items:center;font-size:8vh;background:radial-gradient(circle,#ff7584,#e8304a);box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:mic 1.4s ease-out infinite}
+@keyframes mic{to{box-shadow:0 0 0 4vh rgba(255,77,94,0)}}
+.vans{font:800 clamp(40px,6vw,130px)/1 Rubik,sans-serif;color:var(--gold);letter-spacing:.12em}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:1vh;padding:1.6vh 2vw;border-radius:1em;border:.2em solid var(--tc);min-width:26vw}
+.tcard h3{color:var(--tc)}
 body{background:linear-gradient(180deg,#05041a 0%,#110c3d 42%,#24125a 78%,#3a1a6e 100%) fixed,#110c3d}
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .aur{position:absolute;left:-15vw;top:-18vh;width:130vw;height:70vh;background:radial-gradient(ellipse 45% 38% at 30% 55%,rgba(61,220,151,.30),transparent 70%),radial-gradient(ellipse 35% 30% at 72% 42%,rgba(76,201,240,.24),transparent 70%);animation:aur 20s ease-in-out infinite alternate;will-change:transform}
@@ -159,7 +176,7 @@ button,.btn,.pc,.step,.opt,.st .blk,.wt{box-shadow:0 .55em 1.5em rgba(0,0,0,.35)
 button,.btn,.pc,.step,.opt{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border-color:rgba(255,255,255,.17)}
 button.pri{background:linear-gradient(180deg,#ff7584 0%,#e8304a 100%);border-color:#ff97a2;box-shadow:0 .55em 1.5em rgba(232,48,74,.45),inset 0 .1em 0 rgba(255,255,255,.35)}
 .f:focus,.f.on{border-color:#ffd666;box-shadow:0 0 0 .2em #ffc93c,0 0 2em .2em rgba(255,201,60,.55),0 .6em 1.6em rgba(0,0,0,.4)}
-.gm button{min-height:18vh;border-radius:1.1em;position:relative;overflow:hidden}
+.gm button{min-height:17vh;border-radius:1.1em;position:relative;overflow:hidden}
 .gm button::after{content:'';position:absolute;right:-2em;bottom:-2em;width:6em;height:6em;border-radius:50%;background:radial-gradient(circle,rgba(255,201,60,.22),transparent 70%)}
 .gm button h3{font-size:1.15em}
 .pc{border:.14em solid rgba(255,255,255,.15)}
@@ -188,6 +205,7 @@ button.pri{background:linear-gradient(180deg,#ff7584 0%,#e8304a 100%);border-col
 <div id="sky" aria-hidden="true"><div class="aur"></div><div class="aur b"></div><div class="moon"></div>
 <svg class="hills" viewBox="0 0 1600 260" preserveAspectRatio="none"><path d="M0 170 L140 95 L230 140 L360 60 L470 130 L560 100 L700 160 L820 80 L930 140 L1040 90 L1170 150 L1290 70 L1420 135 L1600 85 L1600 260 L0 260Z" fill="#1d1450"/><path d="M360 60 L327 80 L343 76 L356 86 L371 77 L388 78Z M820 80 L790 100 L806 95 L820 104 L834 94 L848 95Z M1290 70 L1260 90 L1276 85 L1290 94 L1305 84 L1322 86Z" fill="#e9e6ff" opacity=".85"/><path d="M0 215 Q200 175 400 205 T800 200 T1200 210 T1600 195 L1600 260 L0 260Z" fill="#2c1f6a"/><path d="M0 240 Q300 220 600 238 T1200 232 T1600 236 L1600 260 L0 260Z" fill="#efeaff" opacity=".9"/></svg></div>
 <canvas id="snow"></canvas>
+<button class="hb" id="hb">⌂ Үндсэн цэс</button>
 <canvas id="fx"></canvas>
 <div class="bar" id="bar" style="width:0"></div>
 <main id="app"><h1>Шинэ жилийн тэмцээн</h1><p class="mute">Ачаалж байна…</p></main>
@@ -324,19 +342,86 @@ const QA=[
 ['Насанд хүрсэн хүний биед хэдэн яс байдаг вэ?','206','186','256','312']
 ];
 
+/* ---------- Англи хэл: [асуулт, зөв, буруу, буруу, буруу] ---------- */
+const EK=[
+['"Apple" гэж юу вэ?','Алим','Жүрж','Банана','Усан үзэм'],['"Нохой" англиар юу вэ?','Dog','Cat','Cow','Duck'],['"Муур" англиар юу вэ?','Cat','Dog','Rat','Bat'],
+['"Red" ямар өнгө вэ?','Улаан','Цэнхэр','Ногоон','Шар'],['"Blue" ямар өнгө вэ?','Цэнхэр','Улаан','Хар','Цагаан'],['"Green" ямар өнгө вэ?','Ногоон','Шар','Ягаан','Бор'],
+['"Five" хэд вэ?','5','4','6','15'],['"Twelve" хэд вэ?','12','20','2','11'],['"Хорь" англиар юу вэ?','Twenty','Twelve','Two','Thirty'],
+['"Book" гэж юу вэ?','Ном','Цүнх','Харандаа','Ширээ'],['"Water" гэж юу вэ?','Ус','Сүү','Цай','Шүүс'],['"Sun" гэж юу вэ?','Нар','Сар','Од','Үүл'],
+['"Snow" гэж юу вэ?','Цас','Бороо','Салхи','Мөс'],['"Winter" ямар улирал вэ?','Өвөл','Зун','Хавар','Намар'],['"Monday" аль гараг вэ?','Даваа','Мягмар','Ням','Баасан'],
+['"Ээж" англиар юу вэ?','Mother','Father','Sister','Brother'],['"Ах" англиар юу вэ?','Brother','Sister','Uncle','Cousin'],['"Happy New Year" гэвэл юу гэсэн үг вэ?','Шинэ оны мэнд','Төрсөн өдрийн мэнд','Өглөөний мэнд','Баяртай'],
+['"Good night" гэж хэзээ хэлдэг вэ?','Унтахын өмнө','Өглөө','Үд дунд','Хоол идэхдээ'],['"Horse" гэж юу вэ?','Морь','Үхэр','Хонь','Тэмээ'],['"Big" үгийн эсрэг утгатай үг аль вэ?','Small','Tall','Long','Fat'],
+['"Hot" үгийн эсрэг утгатай үг аль вэ?','Cold','Warm','Wet','Dry'],['"Hand" биеийн аль хэсэг вэ?','Гар','Хөл','Толгой','Нүд'],['"Eye" биеийн аль хэсэг вэ?','Нүд','Чих','Ам','Хамар'],
+['Англи цагаан толгой хэдэн үсэгтэй вэ?','26','24','35','30'],['"Teacher" хэн бэ?','Багш','Эмч','Жолооч','Тогооч'],['"Doctor" хэн бэ?','Эмч','Багш','Цагдаа','Нисгэгч'],
+['"Идэх" англиар юу вэ?','Eat','Drink','Sleep','Run'],['"Run" гэж юу гэсэн үг вэ?','Гүйх','Алхах','Үсрэх','Сэлэх'],['"I ___ a student." Хоосон зайд аль нь орох вэ?','am','is','are','be'],
+['"Gift" гэж юу вэ?','Бэлэг','Цэцэг','Захиа','Бялуу'],['"Star" гэж юу вэ?','Од','Сар','Нар','Тэнгэр']
+];
+const EA=[
+['"Break the ice" хэлц юу гэсэн утгатай вэ?','Хөшүүн байдлыг арилгаж яриа эхлүүлэх','Мөс хагалах','Хэрүүл эхлүүлэх','Гэрээ цуцлах'],
+['"Piece of cake" хэлц юу гэсэн утгатай вэ?','Маш амархан','Бялууны зүсэм','Бага зэрэг','Амттай хоол'],
+['"Under the weather" гэвэл юу гэсэн үг вэ?','Бие тавгүй байх','Бороонд норох','Гадаа байх','Цаг агаар муудах'],
+['"Hit the books" гэвэл юу гэсэн үг вэ?','Шамдан хичээллэх','Ном шидэх','Номын сан явах','Ном худалдах'],
+['"Once in a blue moon" гэвэл юу гэсэн үг вэ?','Маш ховор','Сар бүр','Шөнө болгон','Хэзээ ч үгүй'],
+['"Cost an arm and a leg" гэвэл юу гэсэн үг вэ?','Маш үнэтэй','Гэмтэл авах','Үнэгүй','Хямдхан'],
+['"Spill the beans" гэвэл юу гэсэн үг вэ?','Нууц задлах','Буурцаг асгах','Хоол хийх','Худлаа ярих'],
+['"Bite the bullet" гэвэл юу гэсэн үг вэ?','Хэцүү зүйлийг тэвчиж хийх','Буудах','Хурдан идэх','Бууж өгөх'],
+['"Hit the sack" гэвэл юу гэсэн үг вэ?','Унтахаар хэвтэх','Цүнх цохих','Ажилдаа явах','Дасгал хийх'],
+['"Let the cat out of the bag" гэвэл юу гэсэн үг вэ?','Нууцыг санамсаргүй задлах','Муур тэжээх','Аялалд гарах','Бэлэг өгөх'],
+['"Ubiquitous" гэдэг үгийн утга аль вэ?','Хаа сайгүй байдаг','Ховор','Аймшигтай','Хуучирсан'],
+['"Ephemeral" гэдэг үгийн утга аль вэ?','Түр зуурын','Мөнхийн','Хүнд','Тодорхой'],
+['"Resilient" гэдэг үгийн утга аль вэ?','Тэсвэртэй, хурдан сэргэдэг','Сул дорой','Залхуу','Сониуч'],
+['"Meticulous" гэдэг үгийн утга аль вэ?','Нягт нямбай','Хайхрамжгүй','Хурдан','Чимээгүй'],
+['"Ambiguous" гэдэг үгийн утга аль вэ?','Хоёрдмол утгатай','Тодорхой','Амбицтай','Аюултай'],
+['"Benevolent" гэдэг үгийн утга аль вэ?','Энэрэнгүй','Харамч','Ууртай','Хүчирхэг'],
+['"Diligent" гэдэг үгийн утга аль вэ?','Хичээнгүй','Залхуу','Ухаалаг','Аз жаргалтай'],
+['"Reluctant" гэдэг үгийн утга аль вэ?','Дурамжхан','Баяртай','Сэтгэл хөдөлсөн','Итгэлтэй'],
+['"Abundant" гэдэг үгийн утга аль вэ?','Элбэг','Хомс','Хоосон','Жижиг'],
+['"Obsolete" гэдэг үгийн утга аль вэ?','Хэрэглээнээс гарсан','Шинэ','Үнэтэй','Нууцлаг'],
+['"Inevitable" гэдэг үгийн утга аль вэ?','Зайлшгүй тохиох','Боломжгүй','Магадгүй','Хууль бус'],
+['"Candid" гэдэг үгийн утга аль вэ?','Илэн далангүй','Чихэрлэг','Нууцлаг','Хүйтэн'],
+['"Хүрээлэн буй орчин" англиар аль нь вэ?','Environment','Equipment','Entertainment','Engagement'],
+['"Туршлага" англиар аль нь вэ?','Experience','Experiment','Expense','Explosion'],
+['"Хариуцлага" англиар аль нь вэ?','Responsibility','Response','Reputation','Resource'],
+['"Боломж" англиар аль нь вэ?','Opportunity','Opposition','Operation','Opinion'],
+['"Шийдвэр" англиар аль нь вэ?','Decision','Division','Revision','Collision'],
+['"If I ___ you, I would study harder."','were','am','is','be'],
+['"I have lived here ___ 2015."','since','for','from','at'],
+['"He is good ___ math."','at','in','on','with'],
+['"By next year, I ___ my degree."','will have finished','finish','finished','am finishing'],
+['"She ___ to school every day."','goes','go','going','gone'],
+['"Bring" үйл үгийн 3-р хэлбэр (V3) аль вэ?','brought','bringed','brang','brung'],
+['"Choose" үйл үгийн өнгөрсөн цаг (V2) аль вэ?','chose','choosed','chosen','chooses'],
+['"Mouse" үгийн олон тоо аль вэ?','mice','mouses','mices','meese'],
+['"Criterion" үгийн олон тоо аль вэ?','criteria','criterions','criterias','criterium'],
+['Аль нь зөв бичигдсэн бэ?','Necessary','Neccessary','Necesary','Neccesary'],
+['Аль нь зөв бичигдсэн бэ?','Accommodation','Acommodation','Accomodation','Acomodation'],
+['Аль нь зөв бичигдсэн бэ?','Separate','Seperate','Separete','Seprate'],
+['Аль нь зөв бичигдсэн бэ?','Definitely','Definately','Definitly','Defenitely'],
+['"Generous" үгийн эсрэг утгатай үг аль вэ?','Stingy','Kind','Rich','Gentle'],
+['"Ancient" үгийн эсрэг утгатай үг аль вэ?','Modern','Old','Antique','Historic'],
+['"Enormous" үгийн ижил утгатай үг аль вэ?','Huge','Tiny','Narrow','Weak'],
+['"Rapid" үгийн ижил утгатай үг аль вэ?','Fast','Slow','Calm','Heavy'],
+['"Look forward to" гэвэл юу гэсэн утгатай вэ?','Тэсэн ядан хүлээх','Урагшаа харах','Хайх','Анхааралтай харах'],
+['"Give up" гэвэл юу гэсэн утгатай вэ?','Бууж өгөх, болих','Бэлэг өгөх','Дээш өргөх','Хуваах'],
+['"Run out of" гэвэл юу гэсэн утгатай вэ?','Дуусах, барагдах','Гүйж гарах','Зугтах','Хоцрох'],
+['"Fortnight" гэж хэдэн хоног вэ?','14','7','10','30'],
+['Their / There / They’re: "___ house is big."','Their','There','They’re','Theirs']
+];
+
 /* ---------- Үеүд ---------- */
 const ROUNDS=[
  {id:'word',team:true,name:'Үгийн сүлжээ',sub:'Хүнд асуулттай кроссворд, 10 сүлжээ',how:'Нэг сүлжээг бүгд ээлжилж бөглөнө. Ээлж бүрт нэг асуулт сонгоод хариултаа бичнэ. Асуулт бүр 100–300 оноотой. Буруу бол нэг үсэг нь нээгдэж, ээлж дараагийн хүнд шилжинэ. Сүлжээ дуусах бүрт онооны самбар гарна.'},
+ {id:'eng',name:'Англи хэл',sub:'Үг, хэлц, дүрмийн сорил',how:'Англи хэлний 4 асуулт: үгийн утга, хэлц, дүрэм, зөв бичих. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо. Хүүхдэд хялбар асуулт гарна.'},
  {id:'quiz',name:'Асуулт хариулт',sub:'4 сонголттой асуулт',how:'3 асуулт. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо.'},
  {id:'spin',team:true,name:'Азын хүрд',sub:'2 баг хүрд эргүүлж үсэг таана',how:'2 баг нэг асуултын хариултыг ээлжилж таана. Хүрдээ эргүүлээд нэг үсэг хэлнэ: тэр үсэг хэдэн удаа байна × хүрдний оноо. «Алгас» таарвал үсэг хэлэх эрхээ алдана. «★ Аз» таарвал дахин эргүүлнэ. Ээлжиндээ хариултаа бичиж болно: зөв бол +300.'},
  {id:'mem',name:'Санах ой',sub:'Гэрэлтсэн дарааллыг давт',how:'Гэрэлтсэн сумнуудын дарааллыг санаад яг адилхан дар. Удаан тэсэх тусам оноо өснө.'},
- {id:'move',name:'Зааж үз',sub:'Пультаараа зүг рүү заа',how:'Хөдөлгөөнт анхаарлын тоглоом. Пультаа дэлгэц дээр бичигдсэн зүг рүү заа: дээш, доош, зүүн, баруун, булангууд. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу, "Битгий хөдөл" гэвэл голдоо барина. Сумтай товчоор ч тоглож болно.'},
+ {id:'move',name:'Зааж үз',sub:'Удирдлагаараа зүг рүү заа',how:'Хөдөлгөөнт анхаарлын тоглоом. Удирдлагаа дэлгэц дээр бичигдсэн зүг рүү заа: дээш, доош, зүүн, баруун, булангууд. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу, "Битгий хөдөл" гэвэл голдоо барина. Сумтай товчоор ч тоглож болно.'},
  {id:'math',name:'Хурдан тооцоо',sub:'Хугацаанд олон бодлого',how:'Хугацаанд аль болох олон бодлого бод. Зөв +25, буруу −10.'},
  {id:'time',name:'Цагийн мэдрэмж',sub:'Нууц цагаар секунд таах',how:'Тоглогч бүрт өөр санамсаргүй секунд өгнө. Цаг нуугдана. Яг тэр секунд болсон гэж бодоод OK дар.'}
 ];
 
 /* ---------- Төлөв ---------- */
-let S={players:[],round:0,turn:0,order:[],phase:'title',last:{},played:{},wlev:0,games:0,started:false};
+let S={teams:['Улаан баг','Цэнхэр баг'],players:[],round:0,turn:0,order:[],phase:'title',last:{},played:{},wlev:0,games:0,started:false};
 let pool={k:[],a:[]};
 let keyFn=null, ptrFn=null, wordKey=null, timers=[], raf=0;
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -398,9 +483,9 @@ const TREE=`<svg class="tree" viewBox="0 0 200 230" aria-hidden="true"><polygon 
 function title(){
  clearAll();S.phase='title';
  app.innerHTML=`${TREE}<div class="yr">2027</div><h1>Шинэ жилийн тэмцээн</h1>
- <p class="mute">Гэр бүл, найз нөхөдтэйгөө. Нэг зурагт, нэг пульт: 7 тоглоомоос сонгож тоглоно, оноог тоглоом өөрөө тоолно.</p>
+ <p class="mute">Гэр бүл, найз нөхөдтэйгөө. Нэг зурагт, нэг удирдлага: 8 тоглоомоос сонгож тоглоно, оноог тоглоом өөрөө тоолно.</p>
  <div class="row" style="margin-top:4vh"><button class="f pri" data-a="setup">Тоглоом эхлүүлэх</button>${S.started?'<button class="f" data-a="menu">Үргэлжлүүлэх</button>':''}</div>
- ${hint('Пультын <span class="k">▲▼◀▶</span> сумаар шилжиж, <span class="k">OK</span> товчоор сонгоно')}`;
+ ${hint('Удирдлагын <span class="k">▲▼◀▶</span> сумаар шилжиж, <span class="k">OK</span> товчоор сонгоно')}`;
  focusFirst();
 }
 function newPlayer(i){const used=S.players.map(p=>p.name);let k=i+1;while(used.includes('Тоглогч '+k))k++;return{name:'Тоглогч '+k,kid:false,color:COLORS[i%8],score:0}}
@@ -423,6 +508,15 @@ function pickName(i){
  ov.querySelector('#nm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();e.preventDefault();ACT.typed(String(i))}});
  const ci=NAMES.indexOf(S.players[i].name);(ov.querySelectorAll('.ng .f')[ci<0?0:ci]).focus();
 }
+const TEAMN=['Улаан баг','Цэнхэр баг','Барс','Бүргэд','Чоно','Хүлэг','Луу','Од','Цасан хүн','Аянга','Гал','Мөнх тэнгэр'];
+function teamName(i){
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<h2>Багийн нэр</h2><div class="ng">${TEAMN.map(n=>`<button class="f" data-a="setTeam" data-v="${i}|${esc(n)}">${esc(n)}</button>`).join('')}</div>
+ <p class="mute">эсвэл өөрсдөө бичих</p><input class="f" id="tn" maxlength="16" value="${esc(S.teams[i])}" autocomplete="off"><button class="f pri" data-a="typedTeam" data-v="${i}">Болсон</button>`;
+ document.body.appendChild(ov);
+ ov.querySelector('#tn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();e.preventDefault();ACT.typedTeam(String(i))}});
+ ov.querySelector('.ng .f').focus();
+}
 function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.remove());}
 
 function start(){
@@ -443,13 +537,14 @@ function roundIntro(){
  const r=ROUNDS[S.round];
  if(r.id==='word'&&S.wlev>=WLEV)S.wlev=0;
  app.innerHTML=`<div class="tag">${r.id==='word'?`Сүлжээ ${S.wlev+1} / ${WLEV}`:'Тоглоом'}</div><h1>${r.name}</h1><p style="margin-top:2vh">${r.how}</p>
+ ${r.id==='spin'?`<div class="row" style="gap:3vw;margin-top:3vh">${[0,1].map(i=>`<div class="tcard" style="--tc:${['var(--red)','var(--blu)'][i]}"><h3>${esc(S.teams[i])}</h3><span class="mute" style="font-size:.75em">${S.players.filter((_,j)=>j%2===i).map(p=>esc(p.name)).join(', ')}</span><button class="f" data-a="tname" data-v="${i}" style="font-size:.7em">✎ Нэр өөрчлөх</button></div>`).join('')}</div>`:''}
  <div class="row" style="margin-top:4vh"><button class="f" data-a="menu">Буцах</button><button class="f pri" data-a="${r.team?'play':'handoff'}">Ойлголоо</button></div>`;
  focusFirst('.pri');
 }
 function handoff(){
  clearAll();S.phase='handoff';const p=cur();
  app.innerHTML=`<div class="tag">${ROUNDS[S.round].name} · ${S.turn+1}/${S.players.length}</div>${av(p,'big')}<h1 style="margin-top:2vh">${esc(p.name)}, таны ээлж!</h1>
- <p class="mute">Пультаа аваад бэлэн болмогц OK дар.${p.kid?' (Хүүхдийн түвшин)':''}</p><button class="f pri" data-a="play" style="margin-top:3vh">Бэлэн!</button>`;
+ <p class="mute">Удирдлагаа аваад бэлэн болмогц OK дар.${p.kid?' (Хүүхдийн түвшин)':''}</p><button class="f pri" data-a="play" style="margin-top:3vh">Бэлэн!</button>`;
  focusFirst();
 }
 function topBar(extra=''){return`<div class="top"><div class="who">${av(cur())}${esc(cur().name)}</div><div>${extra}</div></div>`}
@@ -462,10 +557,10 @@ function finishTurn(pts,detail){
 function next(){S.turn++;if(S.turn<S.players.length)handoff();else board()}
 
 /* --- 1. Асуулт хариулт --- */
-function playQuiz(){
- const p=cur(),key=p.kid?'k':'a',src=p.kid?QK:QA;let qi=0,pts=0,right=0;const N=3,T=p.kid?20:15;
+function playQuiz(KB=QK,AB=QA,pk='k',pa='a',N=3){
+ const p=cur(),key=p.kid?pk:pa,src=p.kid?KB:AB;let qi=0,pts=0,right=0;const T=p.kid?20:15;
  const ask=()=>{
-  if(pool[key].length<1)pool[key]=shuffle(src);
+  if(!pool[key]||pool[key].length<1)pool[key]=shuffle(src);
   const q=pool[key].pop(),opts=shuffle([0,1,2,3]);const correct=opts.indexOf(0);let t0=performance.now(),done=false;
   app.innerHTML=`${topBar(`Асуулт ${qi+1}/${N} · <b class="gold">${pts}</b>`)}<div class="q">${esc(q[0])}</div>
   <div class="dia">${opts.map((o,i)=>`<div class="opt o${i}" data-a="ans" data-v="${i}"><span class="kk c${i}">${ARW[i]}</span><span>${esc(q[o+1])}</span></div>`).join('')}<div class="mid" id="tm">${T}</div></div>
@@ -500,7 +595,7 @@ function playMem(){
 
 /* --- 3. Зааж үз (хөдөлгөөнт анхаарал) ---
    LG Magic Remote нь браузерт хулганы заагч шиг ажилладаг тул заагчийн байрлалаар зүгийг тодорхойлно.
-   Энгийн пультад сумтай товч: булан бол хоёр сумыг дараалуулан дарна (жишээ нь ▲ дараа нь ▶). */
+   Энгийн удирдлагад сумтай товч: булан бол хоёр сумыг дараалуулан дарна (жишээ нь ▲ дараа нь ▶). */
 const DIRS=[{n:'Баруун',s:'→',x:1,y:0},{n:'Баруун дээд',s:'↗',x:1,y:-1},{n:'Дээш',s:'↑',x:0,y:-1},{n:'Зүүн дээд',s:'↖',x:-1,y:-1},
  {n:'Зүүн',s:'←',x:-1,y:0},{n:'Зүүн доод',s:'↙',x:-1,y:1},{n:'Доош',s:'↓',x:0,y:1},{n:'Баруун доод',s:'↘',x:1,y:1}];
 const tilePos=d=>(d.x<0?'left:4vw;':d.x>0?'right:4vw;':'left:50%;margin-left:calc(min(15vh,11vw)/-2);')+(d.y<0?'top:13vh;':d.y>0?'bottom:5vh;':'top:50%;margin-top:calc(min(15vh,11vw)/-2);');
@@ -509,7 +604,7 @@ function playMove(){
  let i=0,ok=0,pts=0,cmd=null,t0=0,T=1,state='ready',mode='key',vx=0,vy=0,zone='home',zSince=0,lastD=-1,readyAt=0;
  app.innerHTML=`${topBar(`<span id="mc">0/${N}</span> · <b class="gold" id="sc">0</b>`)}
  ${dirs.map(j=>`<div class="mt" id="mt${j}" style="${tilePos(DIRS[j])}">${DIRS[j].s}</div>`).join('')}
- <div class="home" id="home" data-a="mvgo"><div class="cl" id="cl"></div><div class="cm" id="cm">Бэлэн үү?</div><div class="cs" id="cs">Пультаа зурагтын голд чиглүүлээд OK дар.<br>Сумтай товчоор ч тоглож болно.</div></div>`;
+ <div class="home" id="home" data-a="mvgo"><div class="cl" id="cl"></div><div class="cm" id="cm">Бэлэн үү?</div><div class="cs" id="cs">Удирдлагаа зурагтын голд чиглүүлээд OK дар.<br>Сумтай товчоор ч тоглож болно.</div></div>`;
  const zoneOf=(nx,ny)=>{const r=Math.hypot(nx,ny);if(r<.34)return'home';if(r<.5)return null;let a=Math.atan2(-ny,nx)*180/Math.PI;if(a<0)a+=360;
   return kid?(Math.round(a/90)%4)*2:Math.round(a/45)%8};
  const paint=()=>{app.querySelectorAll('.mt').forEach(e=>e.classList.toggle('hv',e.id==='mt'+zone&&state==='go'));$('#home').classList.toggle('in',zone==='home'&&state!=='go')};
@@ -551,7 +646,7 @@ function playMove(){
    else if(left<=0)judge(false,'Хоцорлоо!')}
   else if(state==='back'&&now>=readyAt){
    if(mode==='key'||zone==='home')next();
-   else if($('#cs').dataset.w!=='1'){$('#cs').dataset.w='1';msg('','⊙','Пультаа голд нь буцааж чиглүүл')}}
+   else if($('#cs').dataset.w!=='1'){$('#cs').dataset.w='1';msg('','⊙','Удирдлагаа голд нь буцааж чиглүүл')}}
   if(state==='go')$('#cs').dataset.w='';
   raf=requestAnimationFrame(tick)};
  raf=requestAnimationFrame(tick);
@@ -695,13 +790,13 @@ function playWord(){
   app.querySelectorAll('.wcl .f').forEach(b=>b.addEventListener('focus',()=>hl(+b.dataset.v)));
   focusFirst('.wcl .f')};
  const hl=i=>app.querySelectorAll('.xc').forEach(e=>e.classList.toggle('hl',e.dataset.w.includes(' '+i+' ')));
- const startTurn=()=>{busy=false;entry=null;TL=P().kid?120:90;t0=performance.now();draw()};
+ const startTurn=()=>{busy=false;entry=null;TL=P().kid?120:90;t0=performance.now();draw();announce('Ээлж: '+P().name,P().color)};
  const switchTurn=m=>{busy=true;msgTxt=m;closeOv();draw();later(()=>{turn++;msgTxt='';startTurn()},1800)};
  const openEntry=i=>{if(busy)return;const x=cx.pl[i];
   entry={i,x,fixed:[...x.w].map((ch,j)=>known(keyAt(x,j))?ch:''),typed:[]};
   const ov=document.createElement('div');ov.className='ov';ov.id='wk';
   ov.innerHTML=`<div class="tag">${x.no} ${x.d?'↓ босоо':'→ хэвтээ'} · ${x.w.length} үсэг · ${x.pts} оноо</div><h2 style="max-width:80vw">${esc(x.clue)}</h2><div class="wbx" id="wbx"></div>
-  ${kbHTML('wkey',null,true)}<div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f pri" data-a="wkey" data-v="OK">Шалгах</button></div>`;
+  ${kbHTML('wkey',null,true)}<div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f" data-a="wvoice">🎤 Дуугаар хэлэх</button><button class="f pri" data-a="wkey" data-v="OK">Шалгах</button></div>`;
   document.body.appendChild(ov);drawBox();ov.querySelector('.wkb .f').focus()};
  const slots=()=>entry.fixed.filter(f=>!f).length;
  const drawBox=()=>{const b=$('#wbx');if(!b||!entry)return;let n=0;
@@ -711,11 +806,13 @@ function playWord(){
   else if(v==='OK'){if(entry.typed.length<slots()){sBad();return}check();return}
   else if(entry.typed.length<slots()){entry.typed.push(v);sTick()}
   drawBox()};
- const check=()=>{const{i,x}=entry,pi=ord[turn%ord.length];let n=0;const word=entry.fixed.map(f=>f||entry.typed[n++]).join('');
-  if(word===x.w){solved.set(i,pi);gain[pi]+=x.pts;sGood();if(solved.size===cx.pl.length){closeOv();end();return}switchTurn(`Зөв! «${x.w}» +${x.pts}`)}
+ const check=()=>{let n=0;result(entry.fixed.map(f=>f||entry.typed[n++]).join('')===entry.x.w)};
+ const result=ok=>{const{i,x}=entry,pi=ord[turn%ord.length];
+  if(ok){solved.set(i,pi);gain[pi]+=x.pts;sGood();if(solved.size===cx.pl.length){closeOv();end();return}switchTurn(`Зөв! «${x.w}» +${x.pts}`)}
   else{sBad();const hid=[...x.w].map((_,j)=>keyAt(x,j)).filter(k=>!known(k));if(hid.length)shown.add(hid[Math.random()*hid.length|0]);switchTurn('Буруу. Нэг үсэг нь нээгдлээ')}};
  ACT.wclue=v=>openEntry(+v);
  ACT.wkey=v=>typeKey(v);
+ ACT.wvoice=()=>{if(!entry||busy)return;const e=entry;voiceAnswer(e.x.w,ok=>{if(busy)return;entry=e;result(ok)})};
  ACT.wpass=()=>{if(!busy)switchTurn(`${P().name} алгаслаа`)};
  wordKey=e=>{if($('#wk')&&entry)physKey(e,typeKey,true)};
  const end=()=>{clearAll();S.wlev++;S.last={};S.players.forEach((p,j)=>{p.score+=gain[j];S.last[j]=gain[j]});sGood();fireworks();board()};
@@ -745,7 +842,7 @@ const SPQ=[
 const WHEEL=[100,200,300,'Алгас',150,250,'Аз',500,'Алгас',200,150,'Аз'];
 function playSpin(){
  if(!S.spool||!S.spool.length)S.spool=shuffle(SPQ);
- const q=S.spool.pop(),TN=['Улаан баг','Цэнхэр баг'],TC=['var(--red)','var(--blu)'],teams=[[],[]];
+ const q=S.spool.pop(),TN=S.teams.slice(),TC=['var(--red)','var(--blu)'],teams=[[],[]];
  S.players.forEach((p,i)=>teams[i%2].push(i));
  const N=WHEEL.length,deg=360/N,ts=[0,0],used=new Set();let rot=0,t=(S.played.spin||0)%2,val=0,mode='menu',typed=[],msgTxt='',winner=-1;
  const wheelSVG=()=>{let h='';for(let i=0;i<N;i++){const a1=(i*deg-deg/2-90)*Math.PI/180,a2=(i*deg+deg/2-90)*Math.PI/180,v=WHEEL[i],sp=typeof v!=='number';
@@ -755,17 +852,18 @@ function playSpin(){
  const hidden=()=>[...q[1]].filter(c=>!used.has(c));
  const boardHTML=()=>{let n=0;return`<div class="sw">${[...q[1]].map(c=>{let ch='',cl='';if(used.has(c)){ch=c;cl='on'}else if(mode==='solve'){ch=typed[n++]||'';cl=n-1===typed.length?'cur':'ty'}return`<span class="${cl}">${ch}</span>`}).join('')}</div>`};
  const draw=()=>{let ctl='';
-  if(mode==='menu')ctl=`<p class="mute">Хүрд эргүүлэх үү, эсвэл хариултаа хэлэх үү?</p><div class="row"><button class="f pri" data-a="spin">Хүрд эргүүлэх</button><button class="f" data-a="spsolve">Хариулах</button></div>`;
+  if(mode==='menu')ctl=`<p class="mute">Хүрд эргүүлэх үү, эсвэл хариултаа хэлэх үү?</p><div class="row"><button class="f pri" data-a="spin">Хүрд эргүүлэх</button><button class="f" data-a="spvoice">🎤 Дуугаар хариулах</button><button class="f" data-a="spsolve">Бичиж хариулах</button></div>`;
   else if(mode==='spinning')ctl=`<p class="fb">Эргэж байна…</p>`;
   else if(mode==='pick')ctl=`<p><b class="gold">${val} оноо</b> · Нэг үсэг хэл</p>${kbHTML('spk',used,false)}`;
   else if(mode==='solve')ctl=`<p>Хариултаа бич (зөвхөн хоосон нүднүүд)</p>${kbHTML('spk',null,true)}<div class="row" style="margin-top:1vh"><button class="f" data-a="spcancel">Болих</button><button class="f pri" data-a="spcheck">Шалгах</button></div>`;
-  app.innerHTML=`<div class="top"><div class="who" style="color:${TC[t]}">${winner<0?TN[t]+'ийн ээлж':''}</div><div>${TN.map((n,i)=>`<span style="color:${TC[i]}">${n} <b>${ts[i]}</b></span>`).join(' · ')}</div></div>
+  app.innerHTML=`<div class="top" style="justify-content:center"><div class="tsc">${TN.map((n,i)=>`<div class="tp${i===t&&winner<0?' on':''}" style="--tc:${TC[i]}">${esc(n)}<b>${ts[i]}</b></div>`).join('')}</div></div>
   <div class="sq">${esc(q[0])} <span class="mute">(${q[1].length} үсэг)</span></div><div class="sb">${boardHTML()}</div>
   <div class="sl">${wheelSVG()}<div class="sp"><div class="fb" style="font-size:1em;min-height:1.3em">${esc(msgTxt)}</div>${ctl}
-  <div class="sbk">${[0,1].map(i=>`<span class="${i===t?'me':''}" style="color:${TC[i]}">${TN[i]}: ${teams[i].map(j=>esc(S.players[j].name)).join(', ')}</span>`).join('')}</div></div></div>`;
+  <div class="sbk">${[0,1].map(i=>`<span class="${i===t?'me':''}" style="color:${TC[i]}">${esc(TN[i])}: ${teams[i].map(j=>esc(S.players[j].name)).join(', ')}</span>`).join('')}</div></div></div>`;
   focusFirst()};
- const pass=m=>{msgTxt=m;t=1-t;mode='menu';draw()};
- const solved=()=>{used.clear();[...q[1]].forEach(c=>used.add(c));winner=t;ts[t]+=300;mode='done';sGood();fireworks();msgTxt=`${TN[t]} зөв таалаа! +300`;draw();later(end,3500)};
+ const turnAnn=()=>announce('Ээлж: '+TN[t],TC[t],teams[t].map(j=>S.players[j].name).join(', '));
+ const pass=m=>{msgTxt=m;t=1-t;mode='menu';draw();later(turnAnn,900)};
+ const solved=()=>{used.clear();[...q[1]].forEach(c=>used.add(c));winner=t;ts[t]+=300;mode='done';sGood();fireworks();msgTxt=`${TN[t]} зөв таалаа! +300`;draw();announce(TN[t]+' таалаа!',TC[t],q[1]+' · +300');later(end,3500)};
  ACT.spin=()=>{if(mode!=='menu')return;mode='spinning';msgTxt='';const k=Math.random()*N|0;
   const target=((-k*deg)%360+360)%360,cur=((rot%360)+360)%360;
   draw();rot+=360*5+((target-cur+360)%360)+(Math.random()*.6-.3)*deg;
@@ -776,6 +874,7 @@ function playSpin(){
    else if(v==='Аз'){sGood();mode='menu';msgTxt='★ Аз таарлаа! Дахин эргүүл';draw()}
    else{val=v;mode='pick';tone(880,.15);draw()}},4300)};
  ACT.spsolve=()=>{if(mode!=='menu')return;mode='solve';typed=[];draw()};
+ ACT.spvoice=()=>{if(mode!=='menu')return;voiceAnswer(q[1],ok=>{if(ok)solved();else{sBad();pass('Буруу хариулт. Ээлж нөгөө багт')}})};
  ACT.spcancel=()=>{if(mode!=='solve')return;mode='menu';draw()};
  ACT.spcheck=()=>{if(mode!=='solve')return;if(typed.length<hidden().length){sBad();return}
   let n=0;const guess=[...q[1]].map(c=>used.has(c)?c:typed[n++]).join('');
@@ -788,10 +887,10 @@ function playSpin(){
    const f=document.activeElement&&document.activeElement.dataset.v;draw();f&&focusFirst(`.wkb [data-v="${f}"]`)}};
  wordKey=e=>{if(mode==='pick'||mode==='solve')physKey(e,ACT.spk,mode==='solve')};
  const end=()=>{clearAll();S.last={};S.players.forEach((p,j)=>{const g=ts[j%2];p.score+=g;S.last[j]=g});S.phase='result';
-  app.innerHTML=`<div class="tag">Азын хүрд</div><h1 style="color:${TC[winner]}">${TN[winner]} таалаа!</h1><p>Хариулт: <b class="gold">${esc(q[1])}</b></p>
-  <p class="mute">Багийн оноог гишүүн бүр авна.</p><div class="row" style="gap:4vw;margin:2vh 0">${[0,1].map(i=>`<div><h3 style="color:${TC[i]}">${TN[i]}</h3><div class="big">${ts[i]}</div></div>`).join('')}</div>
+  app.innerHTML=`<div class="tag">Азын хүрд</div><h1 style="color:${TC[winner]}">${esc(TN[winner])} таалаа!</h1><p>Хариулт: <b class="gold">${esc(q[1])}</b></p>
+  <p class="mute">Багийн оноог гишүүн бүр авна.</p><div class="row" style="gap:4vw;margin:2vh 0">${[0,1].map(i=>`<div><h3 style="color:${TC[i]}">${esc(TN[i])}</h3><div class="big">${ts[i]}</div></div>`).join('')}</div>
   <button class="f pri" data-a="board">Онооны самбар</button>`;focusFirst()};
- draw();
+ draw();later(turnAnn,300);
 }
 
 /* ---------- Онооны самбар ---------- */
@@ -814,20 +913,47 @@ function final(){
  <div class="row" style="margin-top:2vh"><button class="f pri" data-a="start">Дахин тоглох</button><button class="f" data-a="setup">Тоглогч солих</button></div>`;
  fireworks();focusFirst();
 }
+setInterval(()=>{const hb=$('#hb');if(hb)hb.classList.toggle('on',S.started&&['intro','handoff','play','result','board'].includes(S.phase)&&!document.querySelector('.ov'))},300);
+$('#hb').addEventListener('click',()=>pauseMenu());
+/* Багийн ээлжийг томоор зарлах */
+function announce(text,color,sub){document.querySelectorAll('.ann').forEach(e=>e.remove());const a=document.createElement('div');a.className='ann';a.style.setProperty('--tc',color);
+ a.innerHTML=`<div>${esc(text)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;document.body.appendChild(a);setTimeout(()=>a.remove(),2000);
+ tone(523,.12,'triangle',.12);setTimeout(()=>tone(659,.12,'triangle',.12),110);setTimeout(()=>tone(784,.22,'triangle',.12),220);
+ try{const ss=window.speechSynthesis,v=ss&&ss.getVoices().find(v=>/^mn/i.test(v.lang));if(v){ss.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;ss.speak(u)}}catch(e){}}
+/* Хариултаа дуугаар хэлэх: дэмждэг бол яриа таних, үгүй бол хариуг нээж багууд өөрсдөө баталгаажуулна */
+function voiceAnswer(ans,cb){
+ closeOv();const ov=document.createElement('div');ov.className='ov';ov.id='vo';let done=false,rec=null;
+ const fin=ok=>{if(done)return;done=true;try{rec&&rec.abort()}catch(e){}closeOv();cb(ok)};
+ const norm=t=>String(t).toUpperCase().replace(/Ё/g,'Е').replace(/[^А-ЯӨҮA-Z]/g,'');
+ const reveal=heard=>{ov.innerHTML=`<h2>Зөв хариулт</h2><div class="vans">${esc(ans)}</div>${heard?`<p class="mute">Сонссон: «${esc(heard)}»</p>`:''}
+  <p>Чангаар хэлсэн хариулт тань үүнтэй таарсан уу?</p><div class="row"><button class="f pri" data-a="vyes">✓ Зөв хэлсэн</button><button class="f" data-a="vno">✗ Буруу</button></div>`;ov.querySelector('.f').focus()};
+ ACT.vyes=()=>fin(true);ACT.vno=()=>fin(false);ACT.vreveal=()=>reveal('');
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ ov.innerHTML=`<div class="mic">🎤</div><h2>Хариултаа чангаар хэлээрэй!</h2><p class="mute" id="vst">${SR?'Сонсож байна…':'Бүгд сонсож байгаа. Хэлж дууссаны дараа хариуг нээнэ.'}</p>
+ <div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f pri" data-a="vreveal">Хэлж дууслаа · Хариуг харах</button></div>`;
+ document.body.appendChild(ov);ov.querySelector('.pri').focus();
+ if(SR){try{rec=new SR();rec.lang='mn-MN';rec.maxAlternatives=5;rec.interimResults=false;
+  rec.onresult=e=>{const alts=[...e.results[0]].map(r=>r.transcript);const hit=alts.some(t=>norm(t).includes(norm(ans)));
+   if(hit){const st=$('#vst');if(st)st.textContent='Сонслоо: «'+alts[0]+'»';setTimeout(()=>fin(true),700)}else if(!done)reveal(alts[0])};
+  rec.onerror=()=>{const st=$('#vst');if(st&&!done)st.textContent='Дуу танигдсангүй. Хэлж дууссаны дараа хариуг нээнэ үү.'};rec.start()}catch(e){}}
+}
 function pauseMenu(){
  if(document.querySelector('.ov'))return;const ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<h2>Түр зогсоолт</h2><button class="f pri" data-a="closeOv">Үргэлжлүүлэх</button><button class="f" data-a="menu">Тоглоом сонгох</button><button class="f" data-a="home">Эхлэл рүү буцах</button>`;
+ ov.innerHTML=`<h2>Түр зогсоолт</h2><button class="f pri" data-a="closeOv">Үргэлжлүүлэх</button><button class="f" data-a="menu">⌂ Үндсэн цэс рүү буцах</button><button class="f" data-a="home">Эхлэл рүү буцах</button>`;
  document.body.appendChild(ov);ov.querySelector('.f').focus();
 }
 
 /* ---------- Үйлдлүүд ---------- */
-const PLAY={word:playWord,quiz:playQuiz,spin:playSpin,mem:playMem,move:playMove,math:playMath,time:playTime};
+const PLAY={word:playWord,eng:()=>playQuiz(EK,EA,'ek','ea',4),quiz:()=>playQuiz(),spin:playSpin,mem:playMem,move:playMove,math:playMath,time:playTime};
 const ACT={
  lk:v=>lockKey(v),
  setup,start,handoff,next,board,final,closeOv,
  home:()=>{closeOv();title()},
  play:()=>{clearAll();S.phase='play';const id=ROUNDS[S.round].id;if(S.turn===0)S.games++;PLAY[id]();if(S.turn===0)S.played[id]=(S.played[id]||0)+1},
  menu,pickGame:v=>{S.round=+v;roundIntro()},
+ tname:v=>teamName(+v),
+ setTeam:v=>{const[i,n]=v.split('|');S.teams[+i]=n;closeOv();roundIntro();focusFirst(`[data-a=tname][data-v="${i}"]`)},
+ typedTeam:v=>{const n=$('#tn').value.trim();if(n)S.teams[+v]=n;closeOv();roundIntro();focusFirst(`[data-a=tname][data-v="${v}"]`)},
  add:()=>{S.players.push(newPlayer(S.players.length));S.players.at(-1).color=COLORS.find(c=>!S.players.slice(0,-1).some(p=>p.color===c));setup();focusFirst('[data-a=add]')||0},
  del:v=>{S.players.splice(+v,1);setup()},
  kid:v=>{S.players[+v].kid=!S.players[+v].kid;setup();focusFirst(`[data-a=kid][data-v="${v}"]`)},
@@ -868,7 +994,7 @@ function lockScreen(msg){
  app.innerHTML=`<h2>Утсаараа QR уншуулж тоглоомоо нээнэ үү</h2>
  <div class="lockw"><div style="max-width:34vw"><div class="lockq" id="lq"></div>
  <p id="lqm" style="font-size:.85em">Утасныхаа камераар уншуулна. Худалдаж аваагүй бол тэндээс шууд авна.</p></div>
- <div><p class="mute" style="font-size:.8em;margin:0">эсвэл утасны дугаар / кодоо пультаар оруулаад OK</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ <div><p class="mute" style="font-size:.8em;margin:0">эсвэл утасны дугаар / кодоо удирдлагаар оруулаад OK</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
  <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div></div>
  ${hint('Худалдан авах хаяг: <span class="gold">'+esc(short)+'</span>')}`;
  drawCode();focusFirst();newPair();
@@ -920,8 +1046,8 @@ addEventListener('keydown',e=>{
 },true);
 /* ---------- Хадгалалт ---------- */
 const H=window.claude?.hot;
-H?.snapshot(()=>({players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
-const boot=d=>{if(!unlocked()){lockScreen();return}if(d&&d.players&&d.players.length){S.players=d.players;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
+H?.snapshot(()=>({teams:S.teams,players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
+const boot=d=>{if(!unlocked()){lockScreen();return}if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
 }
 </script>
