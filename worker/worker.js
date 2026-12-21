@@ -314,7 +314,7 @@ export function parseBankText(text) {
   const t = String(text).replace(/\u00a0/g, ' ');
   const low = t.toLowerCase();
   const res = { amount: null, phone: null, income: null };
-  if (/(зарлага|zarlaga|debit|withdraw)/i.test(t) && !/(орлого|orlogo|credit|income|орсон)/i.test(t)) res.income = false;
+  if (/(зарлага|zarlag|debit|withdraw)/i.test(t) && !/(орлого|orlog|credit|income|орсон)/i.test(t)) res.income = false;
   else res.income = true;
   // Дүн: "9,900.00 MNT", "9900₮", "Orlogo: 9,900", "+9,900.00"
   const amtRe = /([+]?\d{1,3}(?:[ ,'’]\d{3})+(?:\.\d{1,2})?|[+]?\d+(?:\.\d{1,2})?)\s*(mnt|₮|төг|tug|tөг)?/gi;
@@ -328,8 +328,10 @@ export function parseBankText(text) {
     const isBalance = /(үлдэгдэл|uldegdel|балан|balance|үлд\.?|uld\.?)\s*[:：]?\s*$/.test(before) || /(үлдэгдэл|uldegdel|balance)/.test(before.slice(-14));
     const hasCur = !!mm[2];
     const labeled = /(орлого|orlogo|дүн|dun|amount|орсон|credit|гүйлгээ|guilgee)\s*[:：]?\s*$/.test(before);
+    const after = low.slice(amtRe.lastIndex, amtRe.lastIndex + 14);
+    const labeledAfter = /^\s*(дүнгээр|dungeer|dungeer|төгрөг|tugrug|mnt)/.test(after);
     if (digitsOnly.length >= 8 && !hasCur && !raw.includes(',')) continue; // дугаар, данс
-    cands.push({ val, isBalance, score: (labeled ? 2 : 0) + (hasCur ? 1 : 0) + (raw.startsWith('+') ? 2 : 0) });
+    cands.push({ val, isBalance, score: (labeled ? 2 : 0) + (labeledAfter ? 2 : 0) + (hasCur ? 1 : 0) + (raw.startsWith('+') ? 2 : 0) });
   }
   const good = cands.filter(c => !c.isBalance && c.score > 0).sort((a, b) => b.score - a.score);
   if (good.length) res.amount = good[0].val;
