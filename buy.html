@@ -112,18 +112,19 @@ label{font-size:15px}
   </section>
 
   <section id="s-done" hidden>
-    <h2>Баярлалаа! Таны тоглоомын код:</h2>
-    <div class="code" id="code">------</div>
-    <p class="mute" style="text-align:center">Энэ кодыг хадгалаарай. Дэлгэцийн зураг авч болно.</p>
+    <h2 id="donehead">Төлбөр орлоо, баярлалаа!</h2>
+    <div id="donephone" hidden><p style="text-align:center;margin:0">Зурагтан дээр оруулах дугаар:</p><div class="code" id="phoneshow"></div></div>
+    <p class="mute" style="text-align:center" id="codelabel">Нөөц код (утасны дугаар ажиллахгүй бол):</p>
+    <div class="code" id="code" style="font-size:32px">------</div>
     <p id="donetv" hidden style="font-family:Rubik;font-size:20px;color:var(--grn);text-align:center"></p>
     <h2>Зурагтандаа нээх</h2>
     <ol class="steps">
       <li>Зурагтынхаа браузерыг нээнэ: LG дээр «Web Browser», Samsung дээр «Internet», Android TV дээр Chrome.</li>
       <li>Хаягийн мөрөнд <span class="url" id="gameurl"></span> гэж бичнэ.</li>
-      <li>Зурагт дээр гарах QR-ийг энэ утсаараа уншуулбал шууд нээгдэнэ. Эсвэл кодоо удирдлагаар оруулна.</li>
-      <li>Хуудсыг «Bookmark» хийвэл дараа нь нэг товчоор нээнэ. Код дахин асуухгүй.</li>
+      <li>Зурагт дээр «Утасны дугаараа оруулна уу» гарахад пультаар <b>утасны дугаараа</b> оруулаад OK дарна. Тоглоом шууд эхэлнэ.</li>
+      <li>Хуудсыг «Bookmark» хийвэл дараа нь нэг товчоор нээнэ. Дугаар дахин асуухгүй.</li>
     </ol>
-    <button class="sec" id="again">Өөр код худалдан авах</button>
+    <button class="sec" id="again">Буцах</button>
   </section>
 </main>
 <script src="config.js"></script>
@@ -133,9 +134,9 @@ label{font-size:15px}
   var $=function(id){return document.getElementById(id)};
   var show=function(id){['s-intro','s-pay','s-done'].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)};
   var gameUrl=location.origin+location.pathname.replace(/buy\.html$/,'');
-  $('gameurl').textContent=gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  $('gameurl').textContent=location.hostname==='richsuzy89-debug.github.io'?'is.gd/gerbul':gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
   var poll=0, orderId=null;
-  var tvId=(new URLSearchParams(location.search).get('tv')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  var tvId='';
   function savedCode(){try{return localStorage.getItem('gb_code')||''}catch(e){return''}}
   function claimTv(code){
     return api('/api/pair/'+tvId+'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})});
@@ -168,6 +169,7 @@ label{font-size:15px}
   function renderDone(o){
     clearTimeout(poll);
     $('code').textContent=o.code;
+    if(o.phone){$('donephone').hidden=false;$('phoneshow').textContent=o.phone}else{$('codelabel').textContent='Таны код (зурагтан дээр оруулна):';$('code').style.fontSize=''}
     try{localStorage.setItem('gb_code',o.code)}catch(e){}
     if(tvId){var dt=$('donetv');dt.hidden=false;dt.textContent='Зурагттай холбож байна…';
       claimTv(o.code).then(function(){dt.textContent='Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.';$('s-tv').hidden=true})
@@ -216,7 +218,7 @@ label{font-size:15px}
   function bkCheck(){
     api('/api/phone/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:bkPhone})}).then(function(d){
       say('bkerr','');
-      if(d.paid&&d.code){$('bkwait').hidden=true;renderDone({code:d.code,mode:'bank'});return}
+      if(d.paid&&d.code){$('bkwait').hidden=true;renderDone({code:d.code,mode:'bank',phone:bkPhone});return}
       if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,5000);
       else{$('bkwait').hidden=true;$('bkcheck').disabled=false;say('bkerr','Төлбөр хараахан ороогүй байна. Гүйлгээний утгад '+bkPhone+' гэж бичсэн эсэхээ шалгаад дахин оролдоно уу. Асуудал гарвал бидэнтэй холбогдоорой.')}
     }).catch(function(e){say('bkerr',e.message);if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,8000)});

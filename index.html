@@ -95,9 +95,9 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .step.now small{color:var(--ink)}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vh;width:min(46vh,80vw);margin-top:2vh}
 .kp button{font-size:1.3em;padding:.3em}
-.lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.25em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
+.lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.18em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
 .lockw{display:flex;gap:5vw;align-items:center;justify-content:center;flex-wrap:wrap}
-.lockq{background:#fff;border-radius:1em;padding:2vh;width:min(42vh,34vw);height:min(42vh,34vw);margin:2vh auto 1vh;display:grid;place-items:center;color:#170f45;font:800 3em Rubik}
+.lockq{background:#fff;border-radius:1em;padding:1.5vh;width:min(28vh,24vw);height:min(28vh,24vw);margin:2vh auto 1vh;display:grid;place-items:center;color:#170f45;font:800 3em Rubik}
 .lockq img{width:100%;height:100%;image-rendering:pixelated}
 .mt{position:fixed;width:min(15vh,11vw);height:min(15vh,11vw);border-radius:1.2em;background:var(--card);border:.18em solid rgba(255,255,255,.2);display:grid;place-items:center;font:800 min(9vh,6.5vw)/1 Rubik,sans-serif;color:var(--mute);transition:transform .12s,background .12s,border-color .12s}
 .mt.hv{border-color:var(--gold);color:var(--ink);transform:scale(1.08);box-shadow:0 0 1.4em rgba(255,201,60,.5)}
@@ -1010,38 +1010,22 @@ let lockCode='',lockBusy=false;
 const buyUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'buy.html';
 function lockScreen(msg){
  clearAll();S.phase='lock';lockCode='';
- const short=buyUrl().replace(/^https?:\/\//,'');
- app.innerHTML=`<h2>Утсаараа QR уншуулж тоглоомоо нээнэ үү</h2>
- <div class="lockw"><div style="max-width:34vw"><div class="lockq" id="lq"></div>
- <p id="lqm" style="font-size:.85em">Утасныхаа камераар уншуулна. Худалдаж аваагүй бол тэндээс шууд авна.</p></div>
- <div><p class="mute" style="font-size:.8em;margin:0">эсвэл утасны дугаар / кодоо удирдлагаар оруулаад OK</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
- <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div></div>
- ${hint('Худалдан авах хаяг: <span class="gold">'+esc(short)+'</span>')}`;
- drawCode();focusFirst();newPair();
+ const short=location.hostname==='richsuzy89-debug.github.io'?'is.gd/gerbulavah':buyUrl().replace(/^https?:\/\//,'');
+ app.innerHTML=`<h2>Утасны дугаараа оруулна уу</h2>
+ <p class="mute" style="margin-top:1vh">Тоглоомыг худалдаж авахдаа гүйлгээний утгад бичсэн дугаар</p>
+ <div class="lockw"><div><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div>
+ <div style="max-width:30vw"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
+ <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p></div></div>
+ ${hint('Пультын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span>')}`;
+ drawCode();focusFirst();drawQR(buyUrl());
 }
-let pairGen=0;
 function drawQR(text){
  const box=$('#lq');if(!box)return;box.textContent='';
  if(!text){box.textContent='…';return}
  try{const q=qrcode(0,'M');q.addData(text);q.make();const img=new Image();img.alt='QR';img.src=q.createDataURL(10,0);box.appendChild(img)}catch(e){box.textContent=text}
 }
-function newPair(){
- const g=++pairGen;drawQR('');
- fetch(API+'/api/pair/new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:devId()})})
- .then(r=>r.ok?r.json():Promise.reject(r))
- .then(d=>{if(g!==pairGen||S.phase!=='lock')return;drawQR(buyUrl()+'?tv='+d.id);later(()=>pollPair(d.id,g),3000);later(()=>{if(g===pairGen&&S.phase==='lock')newPair()},(d.ttl-60)*1000)})
- .catch(()=>{if(g!==pairGen)return;drawQR(buyUrl());later(()=>{if(g===pairGen&&S.phase==='lock')newPair()},15000)});
-}
-function pollPair(id,g){
- if(g!==pairGen||S.phase!=='lock')return;
- fetch(API+'/api/pair/'+id).then(r=>r.status===404?{status:'GONE'}:r.json()).then(d=>{
-  if(g!==pairGen||S.phase!=='lock')return;
-  if(d.status==='OK'&&d.code){try{localStorage.setItem(LK,d.code)}catch(e){}sGood();fireworks();title();return}
-  if(d.status==='GONE'){newPair();return}
-  later(()=>pollPair(id,g),2500);
- }).catch(()=>later(()=>pollPair(id,g),5000));
-}
-function drawCode(){const e=$('#lc');if(!e)return;const n=lockCode.length>6?8:6;e.textContent=(lockCode+'--------').slice(0,n).replace(/-/g,'•')}
+function drawCode(){const e=$('#lc');if(!e)return;e.textContent=(lockCode+'--------').slice(0,8).replace(/-/g,'•')}
 function lockKey(v){
  if(lockBusy)return;
  if(v==='⌫'){lockCode=lockCode.slice(0,-1);drawCode();return}
@@ -1051,7 +1035,7 @@ function lockKey(v){
 function submitCode(){
  lockBusy=true;const m=$('#lm');m.textContent='Шалгаж байна…';m.style.color='';
  fetch(API+'/api/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:lockCode,device:devId()})})
- .then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok)throw new Error(d.error||'Код буруу байна');return d}))
+ .then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok)throw new Error(d.error||'Дугаар буруу байна');return d}))
  .then(()=>{try{localStorage.setItem(LK,lockCode)}catch(e){}sGood();fireworks();title()})
  .catch(e=>{sBad();lockCode='';drawCode();m.textContent=e.message==='Failed to fetch'||e.name==='TypeError'?'Интернэт холболтоо шалгана уу':e.message;m.style.color='var(--red)'})
  .then(()=>{lockBusy=false});
