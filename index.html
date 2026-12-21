@@ -79,7 +79,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .st{display:flex;flex-direction:column;align-items:center;gap:1vh;width:18vw}
 .st .blk{width:100%;border-radius:1em 1em 0 0;display:grid;place-items:start center;padding-top:1vh;font-family:Rubik;font-weight:800;font-size:2em;color:#170f45}
 .steps{display:flex;gap:1.5vw;margin:3vh 0;flex-wrap:wrap;justify-content:center}
-.step{background:var(--card);border-radius:1em;padding:1.2vw 1.4vw;width:min(16.5vw,300px);text-align:start}
+.step{background:var(--card);border-radius:1em;padding:1.2vw 1.4vw;width:min(14.2vw,270px);text-align:start}
 .step.now{background:var(--red)}
 .step small{color:var(--mute)}
 .step.now small{color:var(--ink)}
@@ -97,6 +97,26 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .cl{font:800 clamp(18px,2vw,44px)/1.1 Rubik,sans-serif;color:var(--red);letter-spacing:.06em;min-height:1.1em}
 .cm{font:800 clamp(30px,4.6vw,100px)/1.05 Rubik,sans-serif;white-space:nowrap}
 .cs{font-size:.9em;color:var(--mute);min-height:1.4em;max-width:30vw}
+.wteams{display:flex;gap:3vw;justify-content:center;align-items:flex-start;width:100%;margin-top:4vh}
+.wt{flex:1;max-width:46vw;padding:1.2vh 1vw;border-radius:1em;border:.2em solid transparent;opacity:.5;transition:opacity .2s,border-color .2s}
+.wt.on{opacity:1;border-color:var(--tc);background:rgba(255,255,255,.05)}
+.wt h3{color:var(--tc)}
+.wt .mm{font-size:.7em;color:var(--mute)}
+.xg{display:grid;gap:.3vh;justify-content:center;margin:1.4vh auto}
+.xc{width:var(--cs);height:var(--cs);position:relative;display:grid;place-items:center;font:800 calc(var(--cs)*.56)/1 Rubik,sans-serif;border-radius:.12em;color:#170f45}
+.xc.l{background:rgba(255,248,236,.9)}
+.xc.r{background:#ffe08a}
+.xc.hl{outline:.35vh solid var(--gold);outline-offset:-.1vh;background:#fff}
+.xc i{position:absolute;top:.08em;left:.14em;font:800 calc(var(--cs)*.26)/1 Nunito,sans-serif;font-style:normal;color:#6a63a8}
+.wcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9vh 1.4vw;width:min(94vw,1600px);margin-top:1vh}
+.wcl button{text-align:start;font-size:.72em;padding:.35em .8em;font-family:Nunito,sans-serif;font-weight:800}
+.wcl .done{opacity:.4;text-decoration:line-through;pointer-events:none}
+.wbx{display:flex;gap:.6vw;justify-content:center}
+.wbx span{width:min(8vh,6vw);height:min(9.5vh,7vw);border-radius:.3em;background:#fff8ec;color:#170f45;display:grid;place-items:center;font:800 min(6vh,4.5vw)/1 Rubik,sans-serif}
+.wbx span.k{background:#ffe08a}
+.wbx span.cur{box-shadow:0 0 0 .35vh var(--gold)}
+.wkb{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.8vh;width:min(84vw,1100px)}
+.wkb button{padding:.2em 0;font-size:1.05em;min-height:0}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:2em auto 6em minmax(0,1fr) 3.5em}.step{width:42vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -180,6 +200,7 @@ const QA=[
 
 /* ---------- Үеүд ---------- */
 const ROUNDS=[
+ {id:'word',team:true,name:'Үгийн сүлжээ',how:'Хоёр баг. Баг бүр өөрийн гэсэн үгийн сүлжээтэй. Ээлжээрээ нэг үг оруулна: тайлбараа сонгоод үгээ бичнэ. Буруу бол нэг үсэг нь нээгдэнэ. Сүлжээгээ түрүүлж бөглөсөн баг хожно!'},
  {id:'quiz',name:'Асуулт хариулт',how:'3 асуулт. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо.'},
  {id:'mem',name:'Санах ой',how:'Гэрэлтсэн сумнуудын дарааллыг санаад яг адилхан дар. Удаан тэсэх тусам оноо өснө.'},
  {id:'move',name:'Зааж үз',how:'Хөдөлгөөнт анхаарлын үе. Пультаа дэлгэц дээр бичигдсэн зүг рүү заа: дээш, доош, зүүн, баруун, булангууд. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу, "Битгий хөдөл" гэвэл голдоо барина. Сумтай товчоор ч тоглож болно.'},
@@ -190,9 +211,9 @@ const ROUNDS=[
 /* ---------- Төлөв ---------- */
 let S={players:[],round:0,turn:0,order:[],phase:'title',last:{}};
 let pool={k:[],a:[]};
-let keyFn=null, ptrFn=null, timers=[], raf=0;
+let keyFn=null, ptrFn=null, wordKey=null, timers=[], raf=0;
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);keyFn=null;ptrFn=null;bar.style.width='0'}
+function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);keyFn=null;ptrFn=null;wordKey=null;bar.style.width='0'}
 
 /* ---------- Дуу ---------- */
 let ac=null;
@@ -236,6 +257,7 @@ function nav(dir){
   if(p<=4)continue;const sc=p+s*2.2;if(sc<bs){bs=sc;best=e}}
  if(best){best.focus({preventScroll:true});sTick()}
 }
+addEventListener('keydown',e=>{wordKey&&wordKey(e)},true);
 addEventListener('mousemove',e=>{ptrFn&&!document.querySelector('.ov')&&ptrFn(e.clientX,e.clientY)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a]?.(b.dataset.v,b)});
 document.body.addEventListener('click',e=>{const b=e.target.closest('.ov [data-a]');if(b){e.stopPropagation();ACT[b.dataset.a]?.(b.dataset.v,b)}});
@@ -285,7 +307,7 @@ function roundIntro(){
  const r=ROUNDS[S.round];
  app.innerHTML=`<div class="tag">${S.round+1}-р үе / ${ROUNDS.length}</div><h1>${r.name}</h1><p style="margin-top:2vh">${r.how}</p>
  <div class="steps">${ROUNDS.map((x,i)=>`<div class="step ${i===S.round?'now':''}"><small>${i+1}-р үе</small><h3>${x.name}</h3></div>`).join('')}</div>
- <button class="f pri" data-a="handoff">Ойлголоо</button>`;
+ <button class="f pri" data-a="${r.team?'play':'handoff'}">Ойлголоо</button>`;
  focusFirst();
 }
 function handoff(){
@@ -437,6 +459,124 @@ function playTime(){
  keyFn=n=>{if(n==='ok'){press();return true}return true};
 }
 
+/* --- Үгийн сүлжээ (2 баг) --- [үг, тайлбар] */
+const WORDS=[
+['ЦАС','Өвөл тэнгэрээс ордог цагаан ширхэг'],['МӨС','Хөлдсөн ус'],['ГАЦУУР','Шинэ жилээр чимдэг ногоон мод'],
+['БЭЛЭГ','Өвлийн өвгөн хүүхдүүдэд өгдөг'],['ЧАРГА','Цасан дээгүүр гулгадаг унаа'],['ОД','Шөнийн тэнгэрт гялалздаг'],
+['САР','Шөнийн тэнгэрийн том дугуй гэрэл'],['НАР','Өдрийг гэрэлтүүлж дулаацуулдаг'],['ӨВӨЛ','Хамгийн хүйтэн улирал'],
+['ЗУН','Хамгийн дулаан улирал'],['ХАВАР','Өвлийн дараах улирал'],['НАМАР','Навч шарладаг улирал'],
+['БУУЗ','Цагаан сараар их иддэг уураар жигнэсэн хоол'],['ХУУШУУР','Наадмаар иддэг шарсан махтай хоол'],['СҮҮ','Үнээ өгдөг цагаан ундаа'],
+['ЦАЙ','Монголчууд сүүтэй нь уудаг'],['ГЭР','Монгол үндэсний сууц'],['МОРЬ','Монголчуудын хурдан унаа'],
+['ТЭМЭЭ','Бөхтэй мал'],['ХОНЬ','Ноостой, майлдаг мал'],['ЯМАА','Ноолуур өгдөг мал'],
+['ҮХЭР','Сүү өгдөг том эвэртэй мал'],['НОХОЙ','Гэрээ манадаг үнэнч амьтан'],['МУУР','Хулгана барьдаг амьтан'],
+['ЧОНО','Тал нутгийн саарал махчин'],['ТУУЛАЙ','Урт чихтэй, үсэрч явдаг амьтан'],['БААВГАЙ','Өвөл ичээндээ унтдаг том амьтан'],
+['ЗААН','Хоботой хамгийн том амьтан'],['ЭЭЖ','Таныг төрүүлсэн хүн'],['ЭМЭЭ','Аав, ээжийн ээж'],
+['ӨВӨӨ','Аав, ээжийн аав'],['НОМ','Хуудастай, уншдаг зүйл'],['САНДАЛ','Суудаг тавилга'],
+['ШИРЭЭ','Хоолоо тавьж иддэг тавилга'],['ЦОНХ','Гэрэл оруулдаг шилэн хэсэг'],['ХААЛГА','Гэрт орж гарах хэсэг'],
+['АЛИМ','Улаан эсвэл ногоон жимс'],['ЛУУВАН','Цасан хүний хамар болдог улбар ногоо'],['ТӨМС','Газар доор ургадаг, шарж ч иддэг ногоо'],
+['ТАЛХ','Гурилаар жигнэдэг өдөр тутмын хүнс'],['БӨМБӨГ','Хөлбөмбөгт өшиглөдөг зүйл'],['МОД','Ойд ургадаг'],
+['УС','Цангахад уудаг тунгалаг шингэн'],['ГАЛ','Халуун дөлтэй, түлээгээр асдаг'],['ДУУ','Хүмүүсийн дуулдаг зүйл'],
+['НААДАМ','Зуны эрийн гурван наадам'],['ХӨХ','Цэлмэг тэнгэрийн өнгө'],['УЛААН','Цусны өнгө'],
+['ЦАГААН','Цасны өнгө'],['ХАР','Нүүрсний өнгө'],['ЧИХЭР','Цаасанд ороосон амттан'],
+['САЛЮТ','Шинэ оны шөнө тэнгэрт буудах өнгөт гэрэл'],['ГУТАЛ','Хөлдөө өмсдөг'],['МАЛГАЙ','Толгойдоо өмсдөг'],
+['БЭЭЛИЙ','Гартаа өмсдөг'],['ОНГОЦ','Тэнгэрт нисдэг тээвэр'],['ШУВУУ','Далавчтай, нисдэг амьтан'],
+['ЗАГАС','Усанд сэлдэг хайрстай амьтан'],['ЗУРАГТ','Энэ тоглоом гарч байгаа дэлгэц'],['ШАР','Нимбэгний өнгө'],
+['ААРУУЛ','Хатаасан ээдмийн хатуу амттан'],['ТАРАГ','Исгэсэн сүүгээр хийдэг цагаан хүнс'],['ХОНХ','Шинэ жилийн дуунд жингэнэдэг']
+];
+const ABC='АБВГДЕЁЖЗИЙКЛМНОӨПРСТУҮФХЦЧШЩЪЫЬЭЮЯ';
+function makeCross(pool,want=5,maxDim=11){
+ let best=null;
+ for(let att=0;att<60;att++){
+  const words=shuffle(pool),G=new Map(),pl=[],K=(r,c)=>r+','+c;
+  let r0=0,r1=0,c0=0,c1=0;
+  const fits=(w,r,c,d)=>{const dr=d,dc=1-d;let cross=0;
+   if(G.has(K(r-dr,c-dc))||G.has(K(r+dr*w.length,c+dc*w.length)))return -1;
+   if(Math.max(r1,r+dr*(w.length-1))-Math.min(r0,r)>=maxDim||Math.max(c1,c+dc*(w.length-1))-Math.min(c0,c)>=maxDim)return -1;
+   for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i,g=G.get(K(rr,cc));
+    if(g){if(g.ch!==w[i]||g.d.includes(d))return -1;cross++}
+    else if(G.has(K(rr+dc,cc+dr))||G.has(K(rr-dc,cc-dr)))return -1}
+   return cross};
+  const put=(e,r,c,d)=>{const w=e[0];for(let i=0;i<w.length;i++){const rr=r+d*i,cc=c+(1-d)*i,k=K(rr,cc),g=G.get(k)||{ch:w[i],d:[]};g.d.push(d);G.set(k,g)}
+   r0=Math.min(r0,r);c0=Math.min(c0,c);r1=Math.max(r1,r+d*(w.length-1));c1=Math.max(c1,c+(1-d)*(w.length-1));pl.push({w,clue:e[1],r,c,d})};
+  for(const e of words){if(pl.length>=want)break;const w=e[0];
+   if(!pl.length){if(w.length>=4)put(e,0,0,0);continue}
+   const cand=[];
+   for(const [k,g] of G){const[r,c]=k.split(',').map(Number);if(g.d.length>1)continue;const d=1-g.d[0];
+    for(let i=0;i<w.length;i++)if(w[i]===g.ch){const sr=r-d*i,sc=c-(1-d)*i,x=fits(w,sr,sc,d);if(x>0)cand.push([x,sr,sc,d])}}
+   if(cand.length){cand.sort((a,b)=>b[0]-a[0]||Math.random()-.5);const[,r,c,d]=cand[0];put(e,r,c,d)}}
+  const area=(r1-r0+1)*(c1-c0+1);
+  if(!best||pl.length>best.pl.length||(pl.length===best.pl.length&&area<best.area))best={pl,area,r0,c0,rows:r1-r0+1,cols:c1-c0+1};
+  if(best.pl.length>=want&&att>12)break;
+ }
+ const pl=best.pl.map(x=>({...x,r:x.r-best.r0,c:x.c-best.c0})).sort((a,b)=>a.r-b.r||a.c-b.c);
+ const cells=new Map();let n=0;const nums=new Map();
+ pl.forEach((x,i)=>{const k=x.r+','+x.c;if(!nums.has(k))nums.set(k,++n);x.no=nums.get(k);
+  for(let j=0;j<x.w.length;j++){const kk=(x.r+x.d*j)+','+(x.c+(1-x.d)*j);const cl=cells.get(kk)||{ch:x.w[j],ws:[]};cl.ws.push(i);cells.set(kk,cl)}});
+ return{pl,cells,nums,rows:best.rows,cols:best.cols};
+}
+function playWord(){
+ const TN=['Улаан баг','Цэнхэр баг'],TC=['var(--red)','var(--blu)'];
+ const teams=[[],[]];S.players.forEach((p,i)=>teams[i%2].push(i));
+ const A=makeCross(WORDS),used=new Set(A.pl.map(x=>x.w)),B=makeCross(WORDS.filter(e=>!used.has(e[0])));
+ const T=[{cx:A,solved:new Set(),shown:new Set()},{cx:B,solved:new Set(),shown:new Set()}];
+ let t=0,t0=0,TL=90,busy=false,entry=null,msgTxt='';
+ const known=(tm,k)=>tm.shown.has(k)||tm.cx.cells.get(k).ws.some(i=>tm.solved.has(i));
+ const keyAt=(x,j)=>(x.r+x.d*j)+','+(x.c+(1-x.d)*j);
+ const gridHTML=tm=>{const{rows,cols,cells,nums}=tm.cx;const cs=`min(${(38/rows).toFixed(2)}vh,${(40/cols).toFixed(2)}vw,7vh)`;let h='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r+','+c,cl=cells.get(k);
+   if(!cl){h+='<span></span>';continue}const kn=known(tm,k),rv=kn&&!cl.ws.some(i=>tm.solved.has(i));
+   h+=`<span class="xc l${rv?' r':''}" data-k="${k}" data-w=" ${cl.ws.join(' ')} ">${nums.has(k)?`<i>${nums.get(k)}</i>`:''}${kn?cl.ch:''}</span>`}
+  return`<div class="xg" style="--cs:${cs};grid-template-columns:repeat(${cols},var(--cs))">${h}</div>`};
+ const draw=()=>{const tm=T[t];
+  app.innerHTML=`<div class="top"><div class="who" style="color:${TC[t]}">${TN[t]}ийн ээлж · 1 үг оруулна</div><div class="gold" id="wmsg">${esc(msgTxt)}</div></div>
+  <div class="wteams">${T.map((x,i)=>`<div class="wt${i===t?' on':''}" style="--tc:${TC[i]}"><h3>${TN[i]} · ${x.solved.size}/${x.cx.pl.length}</h3>
+   <div class="mm">${teams[i].map(j=>esc(S.players[j].name)).join(', ')}</div>${gridHTML(x)}</div>`).join('')}</div>
+  <div class="wcl">${tm.cx.pl.map((x,i)=>tm.solved.has(i)?`<button class="done" tabindex="-1">${x.no} ${x.d?'↓':'→'} ${esc(x.w)}</button>`
+   :`<button class="f" data-a="wclue" data-v="${i}">${x.no} ${x.d?'↓':'→'} ${esc(x.clue)} (${x.w.length})</button>`).join('')}</div>`;
+  app.querySelectorAll('.wcl .f').forEach(b=>b.addEventListener('focus',()=>hl(+b.dataset.v)));
+  focusFirst()};
+ const hl=i=>{const g=app.querySelectorAll('.wt')[t];g&&g.querySelectorAll('.xc').forEach(e=>e.classList.toggle('hl',e.dataset.w.includes(' '+i+' ')))};
+ const startTurn=()=>{busy=false;entry=null;msgTxt='';TL=teams[t].some(j=>S.players[j].kid)?120:90;t0=performance.now();draw()};
+ const switchTurn=m=>{busy=true;msgTxt=m;closeOv();later(()=>{t=1-t;startTurn()},1800)};
+ const openEntry=i=>{if(busy)return;const tm=T[t],x=tm.cx.pl[i];
+  entry={i,x,fixed:[...x.w].map((ch,j)=>known(tm,keyAt(x,j))?ch:''),typed:[]};
+  const ov=document.createElement('div');ov.className='ov';ov.id='wk';
+  ov.innerHTML=`<div class="tag">${x.no} ${x.d?'↓ босоо':'→ хэвтээ'} · ${x.w.length} үсэг</div><h2 style="max-width:80vw">${esc(x.clue)}</h2><div class="wbx" id="wbx"></div>
+  <div class="wkb">${[...ABC].map(ch=>`<button class="f" data-a="wkey" data-v="${ch}">${ch}</button>`).join('')}<button class="f" data-a="wkey" data-v="⌫">⌫</button></div>
+  <div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f pri" data-a="wkey" data-v="OK">Шалгах</button></div>`;
+  document.body.appendChild(ov);drawBox();ov.querySelector('.wkb .f').focus()};
+ const slots=()=>entry.fixed.map((f,j)=>f?-1:j).filter(j=>j>=0);
+ const drawBox=()=>{const b=$('#wbx');if(!b||!entry)return;const sl=slots();let n=0;
+  b.innerHTML=entry.fixed.map((f,j)=>{if(f)return`<span class="k">${f}</span>`;const ch=entry.typed[n++]||'';return`<span class="${n-1===entry.typed.length?'cur':''}">${ch}</span>`}).join('');
+  return sl};
+ const typeKey=v=>{if(!entry||busy)return;const sl=slots();
+  if(v==='⌫'){entry.typed.pop();sTick()}
+  else if(v==='OK'){if(entry.typed.length<sl.length){sBad();return}check();return}
+  else if(entry.typed.length<sl.length){entry.typed.push(v);sTick()}
+  drawBox()};
+ const check=()=>{const tm=T[t],{i,x}=entry;let n=0;const word=entry.fixed.map(f=>f||entry.typed[n++]).join('');
+  if(word===x.w){tm.solved.add(i);sGood();if(tm.solved.size===tm.cx.pl.length){closeOv();end(t);return}switchTurn(`Зөв! «${x.w}»`)}
+  else{sBad();const hid=[...x.w].map((_,j)=>keyAt(x,j)).filter(k=>!known(tm,k));if(hid.length)tm.shown.add(hid[Math.random()*hid.length|0]);switchTurn('Буруу. Нэг үсэг нь нээгдлээ')}
+  draw()};
+ ACT.wclue=v=>openEntry(+v);
+ ACT.wkey=v=>typeKey(v);
+ const onKey=e=>{if(!$('#wk')||!entry)return;const k=e.key;
+  if(k==='Backspace'){e.preventDefault();e.stopImmediatePropagation();typeKey('⌫');return}
+  if(k&&k.length===1&&ABC.includes(k.toUpperCase())){e.preventDefault();e.stopImmediatePropagation();typeKey(k.toUpperCase())}};
+ wordKey=onKey;
+ const end=w=>{clearAll();S.last={};
+  S.players.forEach((p,j)=>{const tm=j%2;const g=T[tm].solved.size*30+(tm===w?100:0);p.score+=g;S.last[j]=g});
+  S.phase='result';sGood();fireworks();
+  app.innerHTML=`<div class="tag">Үгийн сүлжээ</div><h1 style="color:${TC[w]}">${TN[w]} яллаа!</h1>
+  <p class="mute">Баг бүрийн гишүүн олсон үг бүрд +30, ялсан баг нэмж +100 оноо авна.</p>
+  <div class="board" style="width:min(70vw,1000px)">${S.players.map((p,j)=>`<div class="br" style="grid-template-columns:auto 12em minmax(0,1fr) 4.5em">${av(p)}<span class="nm">${esc(p.name)}</span><span style="color:${TC[j%2]}">${TN[j%2]}</span><b>+${S.last[j]}</b></div>`).join('')}</div>
+  <button class="f pri" data-a="board">Онооны самбар</button>`;focusFirst()};
+ const tick=()=>{if(S.phase!=='play')return;if(!busy){const left=TL-(performance.now()-t0)/1000;bar.style.width=Math.max(0,left/TL*100)+'%';
+   if(left<=0){sBad();switchTurn('Цаг дууслаа');draw()}}
+  raf=requestAnimationFrame(tick)};
+ startTurn();raf=requestAnimationFrame(tick);
+}
+
 /* ---------- Онооны самбар ---------- */
 function ranked(){const s=[...S.players].sort((a,b)=>b.score-a.score);return s.map((p,i)=>({p,rank:1+s.findIndex(q=>q.score===p.score)}))}
 function board(){
@@ -464,7 +604,7 @@ function pauseMenu(){
 }
 
 /* ---------- Үйлдлүүд ---------- */
-const PLAY={quiz:playQuiz,mem:playMem,move:playMove,math:playMath,time:playTime};
+const PLAY={word:playWord,quiz:playQuiz,mem:playMem,move:playMove,math:playMath,time:playTime};
 const ACT={
  lk:v=>lockKey(v),
  setup,start,handoff,next,board,final,closeOv,
