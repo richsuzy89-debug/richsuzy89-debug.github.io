@@ -46,6 +46,11 @@
 | `POST /api/order` | QPay нэхэмжлэх үүсгэж QR, банкны аппын холбоос буцаана |
 | `GET /api/order/:id` | Төлбөр шалгаж, орсон бол 6 оронтой код олгоно |
 | `GET/POST /api/qpay/callback` | QPay төлбөр орсныг мэдэгдэнэ |
+| `POST /api/pair/new`, `GET /api/pair/:id`, `POST /api/pair/:id/claim` | Зурагт дээрх QR-ийг утсаар уншуулж нээх |
 | `POST /api/activate` | Зурагт дээрх кодыг шалгана, нэг код 3 төхөөрөмж |
 | `POST /api/admin/code` | Гараар код үүсгэх (`X-Admin-Key`) |
 | `GET /api/admin/orders` | Захиалгын жагсаалт (`X-Admin-Key`) |
+
+## Серверийн кодыг шинэчлэх
+
+`worker.js` өөрчлөгдсөн бол Cloudflare → Workers & Pages → `shinejil-api` → **Edit code** дарж, https://raw.githubusercontent.com/richsuzy89-debug/richsuzy89-debug.github.io/main/worker/worker.js -ийн агуулгыг бүгдийг хуулж тавиад **Deploy** дарна. Тохиргоо, KV хэвээр үлдэнэ.
