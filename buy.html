@@ -49,13 +49,23 @@ label{font-size:15px}
   <h1>Гэр бүлийн тэмцээн</h1>
   <p class="mute">Ухаалаг зурагтаараа, нэг пультаар бүх гэр бүлээрээ тоглох шинэ жилийн тоглоом.</p>
 
+  <section id="s-tv" class="card" hidden>
+    <h2 style="margin-top:0">Зурагтаа нээх</h2>
+    <p>Тоглоомын код байгаа бол оруулаад товч дарна. Зурагт дээр тоглоом шууд нээгдэнэ.</p>
+    <input id="tvcode" inputmode="numeric" maxlength="6" placeholder="6 оронтой код" autocomplete="one-time-code">
+    <button id="tvgo">Зурагтыг нээх</button>
+    <div id="tvmsg" class="err" hidden></div>
+    <p id="tvok" hidden style="font-family:Rubik;font-size:20px;color:var(--grn);text-align:center;margin:12px 0 0">Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.</p>
+    <p class="mute" id="tvbuy" style="margin:12px 0 0">Код байхгүй бол доороос худалдан авна. Төлбөр төлсний дараа зурагт автоматаар нээгдэнэ.</p>
+  </section>
+
   <section id="s-intro">
     <div class="card">
       <div class="price" id="price">9,900₮</div>
       <div class="mute">нэг гэр бүлд, нэг удаа төлнө</div>
       <ul>
         <li>2–8 тоглогч, хүүхэд томчууд хамт</li>
-        <li>4 үе: асуулт хариулт, санах ой, хурдан тооцоо, цагийн мэдрэмж</li>
+        <li>5 үе: асуулт хариулт, санах ой, пультаар зааж хөдлөх, хурдан тооцоо, цагийн мэдрэмж</li>
         <li>Оноог тоглоом өөрөө тоолно</li>
         <li>Нэг код 3 хүртэл зурагт, төхөөрөмж дээр ажиллана</li>
         <li>Апп суулгах шаардлагагүй: зурагтын браузерт нээнэ</li>
@@ -82,11 +92,12 @@ label{font-size:15px}
     <h2>Баярлалаа! Таны тоглоомын код:</h2>
     <div class="code" id="code">------</div>
     <p class="mute" style="text-align:center">Энэ кодыг хадгалаарай. Дэлгэцийн зураг авч болно.</p>
+    <p id="donetv" hidden style="font-family:Rubik;font-size:20px;color:var(--grn);text-align:center"></p>
     <h2>Зурагтандаа нээх</h2>
     <ol class="steps">
       <li>Зурагтынхаа браузерыг нээнэ: LG дээр «Web Browser», Samsung дээр «Internet», Android TV дээр Chrome.</li>
       <li>Хаягийн мөрөнд <span class="url" id="gameurl"></span> гэж бичнэ.</li>
-      <li>Дэлгэц дээр гарах товчлуураар кодоо оруулна.</li>
+      <li>Зурагт дээр гарах QR-ийг энэ утсаараа уншуулбал шууд нээгдэнэ. Эсвэл кодоо пультаар оруулна.</li>
       <li>Хуудсыг «Bookmark» хийвэл дараа нь нэг товчоор нээнэ. Код дахин асуухгүй.</li>
     </ol>
     <button class="sec" id="again">Өөр код худалдан авах</button>
@@ -101,6 +112,11 @@ label{font-size:15px}
   var gameUrl=location.origin+location.pathname.replace(/buy\.html$/,'');
   $('gameurl').textContent=gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
   var poll=0, orderId=null;
+  var tvId=(new URLSearchParams(location.search).get('tv')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  function savedCode(){try{return localStorage.getItem('gb_code')||''}catch(e){return''}}
+  function claimTv(code){
+    return api('/api/pair/'+tvId+'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})});
+  }
 
   function say(el,msg){$(el).textContent=msg;$(el).hidden=!msg}
   function api(path,opt){
@@ -123,11 +139,16 @@ label{font-size:15px}
     if(o.qr_image){var img=document.createElement('img');img.className='qr';img.alt='QPay QR код';img.src='data:image/png;base64,'+o.qr_image;box.appendChild(img)}
     else{var d=document.createElement('div');d.className='qrph';d.textContent='Туршилтын захиалга. Доорх товчоор төлбөр орсон мэт болгоно.';box.appendChild(d)}
     $('mockpay').hidden=o.mode!=='mock';
+    $('s-tv').hidden=true;
     show('s-pay');
   }
   function renderDone(o){
     clearTimeout(poll);
     $('code').textContent=o.code;
+    try{localStorage.setItem('gb_code',o.code)}catch(e){}
+    if(tvId){var dt=$('donetv');dt.hidden=false;dt.textContent='Зурагттай холбож байна…';
+      claimTv(o.code).then(function(){dt.textContent='Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.';$('s-tv').hidden=true})
+        .catch(function(e){dt.style.color='var(--red)';dt.textContent=e.message+' Зурагт дээр кодоо пультаар оруулж болно.'});}
     $('testbar').hidden=o.mode==='live';
     show('s-done');
   }
@@ -146,6 +167,16 @@ label{font-size:15px}
   }
 
   if(!API){$('buy').hidden=true;$('closed').hidden=false;return}
+  if(tvId){
+    $('s-tv').hidden=false;$('tvcode').value=savedCode();
+    $('tvgo').addEventListener('click',function(){
+      var b=this,c=$('tvcode').value.replace(/\D/g,'');say('tvmsg','');
+      if(c.length!==6){say('tvmsg','6 оронтой код оруулна уу');return}
+      b.disabled=true;
+      claimTv(c).then(function(){try{localStorage.setItem('gb_code',c)}catch(e){}$('tvok').hidden=false;b.hidden=true;$('tvbuy').hidden=true;$('s-intro').hidden=true})
+        .catch(function(e){say('tvmsg',e.message)}).then(function(){b.disabled=false});
+    });
+  }
   api('/api').then(function(i){
     $('price').textContent=Number(i.price).toLocaleString('en-US')+'₮';
     $('testbar').hidden=i.mode==='live';

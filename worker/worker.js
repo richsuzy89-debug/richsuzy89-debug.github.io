@@ -6,6 +6,9 @@
  *   GET  /api/order/:id        Төлбөр орсон эсэхийг шалгаж, орсон бол 6 оронтой код олгоно
  *   POST /api/qpay/callback    QPay төлбөр орсныг мэдэгдэх хаяг
  *   POST /api/activate         Зурагт дээр оруулсан кодыг шалгана (нэг код 3 төхөөрөмж)
+ *   POST /api/pair/new         Зурагт QR-т зориулж холболтын түр дугаар авна
+ *   GET  /api/pair/:id         Зурагт утсаар холбогдсон эсэхийг асууна
+ *   POST /api/pair/:id/claim   Утас кодоо илгээж зурагтыг нээнэ
  *   POST /api/admin/code       Гараар код үүсгэх (Messenger-ээр зарахад)
  *   GET  /api/admin/orders     Сүүлийн захиалгууд
  *   POST /api/test/pay/:id     Зөвхөн MODE=mock үед: төлбөр орсон мэт болгох
@@ -23,6 +26,7 @@
  */
 
 const DEVICE_LIMIT = 3;
+const PAIR_TTL = 900; // зурагтын QR 15 минут хүчинтэй
 const QPAY_URL = { sandbox: 'https://merchant-sandbox.qpay.mn', live: 'https://merchant.qpay.mn' };
 
 export default {
@@ -74,6 +78,35 @@ async function route(req, env) {
   }
 
   if (m === 'POST' && p === '/api/activate') return activate(req, env);
+
+  if (m === 'POST' && p === '/api/pair/new') {
+    const body = await readJson(req);
+    const device = String(body.device || '').slice(0, 64);
+    if (device.length < 8) throw err(400, 'device шаардлагатай');
+    await rateLimit(env, req, 'pairnew', 60);
+    const id = randomPair();
+    await env.DB.put('pair:' + id, JSON.stringify({ device, status: 'WAIT' }), { expirationTtl: PAIR_TTL });
+    return json({ id, ttl: PAIR_TTL }, 201);
+  }
+
+  if (m === 'GET' && (r = p.match(/^\/api\/pair\/([A-Z0-9]{8})$/))) {
+    const pair = await env.DB.get('pair:' + r[1], 'json');
+    if (!pair) throw err(404, 'Хугацаа дууссан');
+    if (pair.status !== 'OK') return json({ status: 'WAIT' });
+    await env.DB.delete('pair:' + r[1]);
+    return json({ status: 'OK', code: pair.code });
+  }
+
+  if (m === 'POST' && (r = p.match(/^\/api\/pair\/([A-Z0-9]{8})\/claim$/))) {
+    const pair = await env.DB.get('pair:' + r[1], 'json');
+    if (!pair) throw err(404, 'Зурагт дээрх QR-ийн хугацаа дууссан. Зурагтаа дахин ачаалаад шинэ QR уншуулна уу.');
+    const body = await readJson(req);
+    const code = String(body.code || '').replace(/\D/g, '');
+    await rateLimit(env, req, 'act', 30);
+    const res = await activateDevice(env, code, pair.device);
+    await env.DB.put('pair:' + r[1], JSON.stringify({ ...pair, status: 'OK', code }), { expirationTtl: PAIR_TTL });
+    return json(res);
+  }
 
   if (m === 'POST' && (r = p.match(/^\/api\/test\/pay\/([A-Za-z0-9-]{8,40})$/))) {
     if (mode !== 'mock') throw err(403, 'Зөвхөн туршилтын горимд');
@@ -197,8 +230,12 @@ async function activate(req, env) {
   const body = await readJson(req);
   const code = String(body.code || '').replace(/\D/g, '');
   const device = String(body.device || '').slice(0, 64);
-  if (code.length !== 6 || device.length < 8) throw err(400, '6 оронтой код оруулна уу');
   await rateLimit(env, req, 'act', 30);
+  return json(await activateDevice(env, code, device));
+}
+
+async function activateDevice(env, code, device) {
+  if (code.length !== 6 || device.length < 8) throw err(400, '6 оронтой код оруулна уу');
   const rec = await env.DB.get('code:' + code, 'json');
   if (!rec || rec.disabled) throw err(404, 'Код буруу байна');
   if (!rec.devices.includes(device)) {
@@ -207,7 +244,7 @@ async function activate(req, env) {
     rec.lastUsed = new Date().toISOString();
     await env.DB.put('code:' + code, JSON.stringify(rec));
   }
-  return json({ ok: true, devices: rec.devices.length, limit: DEVICE_LIMIT });
+  return { ok: true, devices: rec.devices.length, limit: DEVICE_LIMIT };
 }
 
 /* ---------- QPay ---------- */
@@ -264,6 +301,11 @@ function randInt(n) {
 function randomId() {
   const b = new Uint8Array(12); crypto.getRandomValues(b);
   return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function randomPair() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = ''; for (let i = 0; i < 8; i++) s += A[randInt(A.length)];
+  return s;
 }
 function safeEq(a, b) {
   if (a.length !== b.length) return false;
