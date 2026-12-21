@@ -24,6 +24,12 @@ td,th{padding:6px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
 <p>Messenger, данс шилжүүлгээр зарсан үед ашиглана.</p>
 <input id="note" placeholder="Тэмдэглэл: худалдан авагчийн нэр, утас" size="40"> <button id="mk">Код үүсгэх</button>
 <div class="code" id="code"></div>
+<h2>Дансаар орсон төлбөр гараар бүртгэх</h2>
+<p>Автоматаар таниагүй гүйлгээг энд утасны дугаараар нь бүртгэнэ. Тэр дугаараар тоглоом шууд нээгдэнэ.</p>
+<input id="cphone" placeholder="Утасны дугаар" size="14" inputmode="numeric"> <input id="camt" placeholder="Дүн" size="8" inputmode="numeric"> <button id="cr">Бүртгэх</button>
+<div class="code" id="crout" style="font-size:20px"></div>
+<h2>Банкнаас ирсэн мессежүүд <button id="bk">Ачаалах</button></h2>
+<table><thead><tr><th>Цаг</th><th>Үр дүн</th><th>Утас</th><th>Дүн</th><th>Текст</th></tr></thead><tbody id="bkrows"></tbody></table>
 <h2>Захиалгууд <button id="ld">Ачаалах</button></h2>
 <p id="sum"></p>
 <table><thead><tr><th>Огноо</th><th>Дүн</th><th>Төлөв</th><th>Код</th><th>Утас</th></tr></thead><tbody id="rows"></tbody></table>
@@ -39,6 +45,15 @@ td,th{padding:6px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
     return fetch(API+path,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Алдаа');return d})}).catch(function(e){$('err').textContent=e.message;throw e})}
   $('save').addEventListener('click',function(){try{localStorage.setItem('gb_admin',$('key').value)}catch(e){}});
   $('mk').addEventListener('click',function(){call('/api/admin/code',{method:'POST',body:JSON.stringify({note:$('note').value})}).then(function(d){$('code').textContent=d.code}).catch(function(){})});
+  var RES={credited:'Бүртгэгдсэн',duplicate:'Давхардсан',amount_too_low:'Дүн бага',unparsed:'Таниагүй',ignored:'Алгассан'};
+  $('cr').addEventListener('click',function(){call('/api/admin/credit',{method:'POST',body:JSON.stringify({phone:$('cphone').value,amount:Number($('camt').value)||undefined})})
+    .then(function(d){$('crout').textContent=d.phone+' бүртгэгдлээ, код '+d.code}).catch(function(){})});
+  $('bk').addEventListener('click',function(){call('/api/admin/bank').then(function(list){
+    var tb=$('bkrows');tb.textContent='';
+    list.forEach(function(m){if(!m)return;var tr=document.createElement('tr');
+      [new Date(m.id.slice(0,24)).toLocaleString(),RES[m.result]||m.result,m.parsed.phone||'',m.parsed.amount||'',m.text].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+      tb.appendChild(tr)});
+  }).catch(function(){})});
   $('ld').addEventListener('click',function(){call('/api/admin/orders').then(function(list){
     var tb=$('rows');tb.textContent='';var paid=0,sum=0;
     list.forEach(function(o){var tr=document.createElement('tr');

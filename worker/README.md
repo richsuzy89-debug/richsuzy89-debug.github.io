@@ -47,10 +47,22 @@
 | `GET /api/order/:id` | Төлбөр шалгаж, орсон бол 6 оронтой код олгоно |
 | `GET/POST /api/qpay/callback` | QPay төлбөр орсныг мэдэгдэнэ |
 | `POST /api/pair/new`, `GET /api/pair/:id`, `POST /api/pair/:id/claim` | Зурагт дээрх QR-ийг утсаар уншуулж нээх |
-| `POST /api/activate` | Зурагт дээрх кодыг шалгана, нэг код 3 төхөөрөмж |
+| `POST /api/activate` | Зурагт дээрх кодыг шалгана, нэг код 2 төхөөрөмж |
 | `POST /api/admin/code` | Гараар код үүсгэх (`X-Admin-Key`) |
 | `GET /api/admin/orders` | Захиалгын жагсаалт (`X-Admin-Key`) |
 
 ## Серверийн кодыг шинэчлэх
 
 `worker.js` өөрчлөгдсөн бол Cloudflare → Workers & Pages → `shinejil-api` → **Edit code** дарж, https://raw.githubusercontent.com/richsuzy89-debug/richsuzy89-debug.github.io/main/worker/worker.js -ийн агуулгыг бүгдийг хуулж тавиад **Deploy** дарна. Тохиргоо, KV хэвээр үлдэнэ.
+
+## Дансаар шилжүүлэх горим (MODE=bank)
+
+Худалдан авагч дансанд 9,900₮ шилжүүлж, **гүйлгээний утга дээр утасны дугаараа** бичнэ. Банкны орлогын SMS сервер рүү автоматаар очиход тэр дугаараар тоглоом нээгдэнэ.
+
+1. Cloudflare → Variables and Secrets: `MODE` = `bank`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` (Text), `INGEST_KEY` (Secret, урт санамсаргүй үг).
+2. Утсан дээрээ банкны SMS-ийг дараах хаяг руу дамжуулдаг тохиргоо хийнэ:
+   `https://shinejil-api.richsuzy89.workers.dev/api/bank/ingest?key=INGEST_KEY` (POST, SMS-ийн текст body-д).
+   - Android: «SMS Forwarder» төрлийн апп, банкны дугаараас ирсэн SMS-ийг webhook руу илгээх дүрэм.
+   - iPhone: Shortcuts → Automation → Message (банкнаас) → Get Contents of URL (POST, Message-ийн текст).
+   - Банк орлогыг и-мэйлээр илгээдэг бол: `gmail-forwarder.gs`.
+3. Таниагүй гүйлгээг `admin.html` дээр «Банкнаас ирсэн мессежүүд» хэсгээс харж, гараар бүртгэнэ.
