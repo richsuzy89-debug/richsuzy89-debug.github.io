@@ -47,7 +47,7 @@
 | `GET /api/order/:id` | Төлбөр шалгаж, орсон бол 6 оронтой код олгоно |
 | `GET/POST /api/qpay/callback` | QPay төлбөр орсныг мэдэгдэнэ |
 | `POST /api/pair/new`, `GET /api/pair/:id`, `POST /api/pair/:id/claim` | Зурагт дээрх QR-ийг утсаар уншуулж нээх |
-| `POST /api/activate` | Зурагт дээрх кодыг шалгана, нэг код 3 төхөөрөмж |
+| `POST /api/activate` | Зурагт дээрх кодыг шалгана, нэг код 2 төхөөрөмж |
 | `POST /api/admin/code` | Гараар код үүсгэх (`X-Admin-Key`) |
 | `GET /api/admin/orders` | Захиалгын жагсаалт (`X-Admin-Key`) |
 

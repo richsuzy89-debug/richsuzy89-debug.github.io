@@ -5,7 +5,7 @@
  *   POST /api/order            QPay нэхэмжлэх үүсгэж QR буцаана
  *   GET  /api/order/:id        Төлбөр орсон эсэхийг шалгаж, орсон бол 6 оронтой код олгоно
  *   POST /api/qpay/callback    QPay төлбөр орсныг мэдэгдэх хаяг
- *   POST /api/activate         Зурагт дээр оруулсан кодыг шалгана (нэг код 3 төхөөрөмж)
+ *   POST /api/activate         Зурагт дээр оруулсан кодыг шалгана (нэг код 2 төхөөрөмж)
  *   POST /api/pair/new         Зурагт QR-т зориулж холболтын түр дугаар авна
  *   GET  /api/pair/:id         Зурагт утсаар холбогдсон эсэхийг асууна
  *   POST /api/pair/:id/claim   Утас кодоо илгээж зурагтыг нээнэ
@@ -31,7 +31,7 @@
  *   KV binding нэр: DB
  */
 
-const DEVICE_LIMIT = 3;
+const DEVICE_LIMIT = 2;
 const PAIR_TTL = 900; // зурагтын QR 15 минут хүчинтэй
 const QPAY_URL = { sandbox: 'https://merchant-sandbox.qpay.mn', live: 'https://merchant.qpay.mn' };
 
