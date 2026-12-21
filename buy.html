@@ -51,7 +51,7 @@ label{font-size:15px}
 <main>
   <div id="testbar" class="test" hidden>Туршилтын горим: жинхэнэ мөнгө татагдахгүй.</div>
   <h1>Гэр бүлийн тэмцээн</h1>
-  <p class="mute">Ухаалаг зурагтаараа, нэг пультаар бүх гэр бүлээрээ тоглох шинэ жилийн тоглоом.</p>
+  <p class="mute">Ухаалаг зурагтаараа, нэг удирдлагаар бүх гэр бүлээрээ тоглох шинэ жилийн тоглоом.</p>
 
   <section id="s-tv" class="card" hidden>
     <h2 style="margin-top:0">Зурагтаа нээх</h2>
@@ -120,7 +120,7 @@ label{font-size:15px}
     <ol class="steps">
       <li>Зурагтынхаа браузерыг нээнэ: LG дээр «Web Browser», Samsung дээр «Internet», Android TV дээр Chrome.</li>
       <li>Хаягийн мөрөнд <span class="url" id="gameurl"></span> гэж бичнэ.</li>
-      <li>Зурагт дээр гарах QR-ийг энэ утсаараа уншуулбал шууд нээгдэнэ. Эсвэл кодоо пультаар оруулна.</li>
+      <li>Зурагт дээр гарах QR-ийг энэ утсаараа уншуулбал шууд нээгдэнэ. Эсвэл кодоо удирдлагаар оруулна.</li>
       <li>Хуудсыг «Bookmark» хийвэл дараа нь нэг товчоор нээнэ. Код дахин асуухгүй.</li>
     </ol>
     <button class="sec" id="again">Өөр код худалдан авах</button>
@@ -171,7 +171,7 @@ label{font-size:15px}
     try{localStorage.setItem('gb_code',o.code)}catch(e){}
     if(tvId){var dt=$('donetv');dt.hidden=false;dt.textContent='Зурагттай холбож байна…';
       claimTv(o.code).then(function(){dt.textContent='Зурагт нээгдлээ! Хэдэн секундын дараа тоглоом гарч ирнэ.';$('s-tv').hidden=true})
-        .catch(function(e){dt.style.color='var(--red)';dt.textContent=e.message+' Зурагт дээр кодоо пультаар оруулж болно.'});}
+        .catch(function(e){dt.style.color='var(--red)';dt.textContent=e.message+' Зурагт дээр кодоо удирдлагаар оруулж болно.'});}
     $('testbar').hidden=o.mode==='live'||o.mode==='bank';
     show('s-done');
   }
