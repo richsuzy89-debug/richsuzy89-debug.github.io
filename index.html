@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Шинэ жилийн гэр бүлийн тэмцээн</title>
-<meta name="claude:search" content="Ухаалаг зурагтын браузер дээр пультаар тоглодог гэр бүлийн шинэ жилийн тэмцээн. 2-8 тоглогч ээлжлэн асуулт хариулт, санах ой, хурдан тооцоо, цаг мэдрэх гэсэн дөрвөн үе тоглож, оноог апп өөрөө шүүнэ. Цастай шөнийн тэнгэрийн өнгөтэй, том үсэгтэй, сумтай товчоор удирддаг party game.">
+<meta name="claude:search" content="Ухаалаг зурагтын браузер дээр пультаар тоглодог гэр бүлийн шинэ жилийн тэмцээн. 2-8 тоглогч ээлжлэн асуулт хариулт, санах ой, пультаар зааж хөдлөх анхаарлын тоглоом, хурдан тооцоо, цаг мэдрэх гэсэн таван үе тоглож, оноог апп өөрөө шүүнэ. Цастай шөнийн тэнгэрийн өнгөтэй, том үсэгтэй, сумтай товчоор удирддаг party game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .st{display:flex;flex-direction:column;align-items:center;gap:1vh;width:18vw}
 .st .blk{width:100%;border-radius:1em 1em 0 0;display:grid;place-items:start center;padding-top:1vh;font-family:Rubik;font-weight:800;font-size:2em;color:#170f45}
 .steps{display:flex;gap:1.5vw;margin:3vh 0;flex-wrap:wrap;justify-content:center}
-.step{background:var(--card);border-radius:1em;padding:1.2vw 1.6vw;width:min(20vw,340px);text-align:start}
+.step{background:var(--card);border-radius:1em;padding:1.2vw 1.4vw;width:min(16.5vw,300px);text-align:start}
 .step.now{background:var(--red)}
 .step small{color:var(--mute)}
 .step.now small{color:var(--ink)}
@@ -88,6 +88,15 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.25em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
 .lockw{display:flex;gap:5vw;align-items:center;justify-content:center;flex-wrap:wrap}
 .lockq{background:#fff;border-radius:1em;padding:1vh;width:min(26vh,40vw);height:min(26vh,40vw)}
+.mt{position:fixed;width:min(15vh,11vw);height:min(15vh,11vw);border-radius:1.2em;background:var(--card);border:.18em solid rgba(255,255,255,.2);display:grid;place-items:center;font:800 min(9vh,6.5vw)/1 Rubik,sans-serif;color:var(--mute);transition:transform .12s,background .12s,border-color .12s}
+.mt.hv{border-color:var(--gold);color:var(--ink);transform:scale(1.08);box-shadow:0 0 1.4em rgba(255,201,60,.5)}
+.mt.ok{background:var(--grn);color:#170f45;border-color:#fff;transform:scale(1.15)}
+.mt.bad{background:var(--red);color:#fff;border-color:#fff}
+.home{position:fixed;left:33vw;top:33vh;width:34vw;height:34vh;border-radius:50%;border:.2em dashed rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s}
+.home.in{border-color:var(--gold);background:rgba(255,201,60,.08)}
+.cl{font:800 clamp(18px,2vw,44px)/1.1 Rubik,sans-serif;color:var(--red);letter-spacing:.06em;min-height:1.1em}
+.cm{font:800 clamp(30px,4.6vw,100px)/1.05 Rubik,sans-serif;white-space:nowrap}
+.cs{font-size:.9em;color:var(--mute);min-height:1.4em;max-width:30vw}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:2em auto 6em minmax(0,1fr) 3.5em}.step{width:42vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -173,6 +182,7 @@ const QA=[
 const ROUNDS=[
  {id:'quiz',name:'Асуулт хариулт',how:'3 асуулт. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо.'},
  {id:'mem',name:'Санах ой',how:'Гэрэлтсэн сумнуудын дарааллыг санаад яг адилхан дар. Удаан тэсэх тусам оноо өснө.'},
+ {id:'move',name:'Зааж үз',how:'Хөдөлгөөнт анхаарлын үе. Пультаа дэлгэц дээр бичигдсэн зүг рүү заа: дээш, доош, зүүн, баруун, булангууд. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу, "Битгий хөдөл" гэвэл голдоо барина. Сумтай товчоор ч тоглож болно.'},
  {id:'math',name:'Хурдан тооцоо',how:'Хугацаанд аль болох олон бодлого бод. Зөв +25, буруу −10.'},
  {id:'time',name:'Цагийн мэдрэмж',how:'Цаг нуугдана. Яг 10 секунд болсон гэж бодоод OK дар.'}
 ];
@@ -180,9 +190,9 @@ const ROUNDS=[
 /* ---------- Төлөв ---------- */
 let S={players:[],round:0,turn:0,order:[],phase:'title',last:{}};
 let pool={k:[],a:[]};
-let keyFn=null, timers=[], raf=0;
+let keyFn=null, ptrFn=null, timers=[], raf=0;
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);keyFn=null;bar.style.width='0'}
+function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);keyFn=null;ptrFn=null;bar.style.width='0'}
 
 /* ---------- Дуу ---------- */
 let ac=null;
@@ -226,6 +236,7 @@ function nav(dir){
   if(p<=4)continue;const sc=p+s*2.2;if(sc<bs){bs=sc;best=e}}
  if(best){best.focus({preventScroll:true});sTick()}
 }
+addEventListener('mousemove',e=>{ptrFn&&!document.querySelector('.ov')&&ptrFn(e.clientX,e.clientY)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a]?.(b.dataset.v,b)});
 document.body.addEventListener('click',e=>{const b=e.target.closest('.ov [data-a]');if(b){e.stopPropagation();ACT[b.dataset.a]?.(b.dataset.v,b)}});
 
@@ -246,7 +257,7 @@ function title(){
 function newPlayer(i){const used=S.players.map(p=>p.name);return{name:NAMES.find(n=>!used.includes(n))||('Тоглогч '+(i+1)),kid:false,color:COLORS[i%8],score:0}}
 function setup(){
  clearAll();S.phase='setup';
- if(!S.players.length){S.players=[0,1,2,3].map(newPlayer);S.players.forEach((p,i)=>p.color=COLORS[i])}
+ if(!S.players.length){for(let i=0;i<4;i++)S.players.push(newPlayer(i))}
  const n=S.players.length;
  app.innerHTML=`<h2>Хэн хэн тоглох вэ?</h2><p class="mute">Нэр дээр нь OK дарж солино. Хүүхдэд тоглоом илүү хялбар, хугацаа илүү урт өгнө.</p>
  <div class="grid">${S.players.map((p,i)=>`<div class="pc">${av(p,'')}<button class="f" data-a="pickName" data-v="${i}">${esc(p.name)}</button>
@@ -329,7 +340,66 @@ function playMem(){
  show();
 }
 
-/* --- 3. Хурдан тооцоо --- */
+/* --- 3. Зааж үз (хөдөлгөөнт анхаарал) ---
+   LG Magic Remote нь браузерт хулганы заагч шиг ажилладаг тул заагчийн байрлалаар зүгийг тодорхойлно.
+   Энгийн пультад сумтай товч: булан бол хоёр сумыг дараалуулан дарна (жишээ нь ▲ дараа нь ▶). */
+const DIRS=[{n:'Баруун',s:'→',x:1,y:0},{n:'Баруун дээд',s:'↗',x:1,y:-1},{n:'Дээш',s:'↑',x:0,y:-1},{n:'Зүүн дээд',s:'↖',x:-1,y:-1},
+ {n:'Зүүн',s:'←',x:-1,y:0},{n:'Зүүн доод',s:'↙',x:-1,y:1},{n:'Доош',s:'↓',x:0,y:1},{n:'Баруун доод',s:'↘',x:1,y:1}];
+const tilePos=d=>(d.x<0?'left:4vw;':d.x>0?'right:4vw;':'left:50%;margin-left:calc(min(15vh,11vw)/-2);')+(d.y<0?'top:13vh;':d.y>0?'bottom:5vh;':'top:50%;margin-top:calc(min(15vh,11vw)/-2);');
+function playMove(){
+ const p=cur(),kid=p.kid,N=kid?10:12,dirs=kid?[0,2,4,6]:[0,1,2,3,4,5,6,7];
+ let i=0,ok=0,pts=0,cmd=null,t0=0,T=1,state='ready',mode='key',vx=0,vy=0,zone='home',zSince=0,lastD=-1,readyAt=0;
+ app.innerHTML=`${topBar(`<span id="mc">0/${N}</span> · <b class="gold" id="sc">0</b>`)}
+ ${dirs.map(j=>`<div class="mt" id="mt${j}" style="${tilePos(DIRS[j])}">${DIRS[j].s}</div>`).join('')}
+ <div class="home" id="home" data-a="mvgo"><div class="cl" id="cl"></div><div class="cm" id="cm">Бэлэн үү?</div><div class="cs" id="cs">Пультаа зурагтын голд чиглүүлээд OK дар.<br>Сумтай товчоор ч тоглож болно.</div></div>`;
+ const zoneOf=(nx,ny)=>{const r=Math.hypot(nx,ny);if(r<.34)return'home';if(r<.5)return null;let a=Math.atan2(-ny,nx)*180/Math.PI;if(a<0)a+=360;
+  return kid?(Math.round(a/90)%4)*2:Math.round(a/45)%8};
+ const paint=()=>{app.querySelectorAll('.mt').forEach(e=>e.classList.toggle('hv',e.id==='mt'+zone&&state==='go'));$('#home').classList.toggle('in',zone==='home'&&state!=='go')};
+ const setPos=(nx,ny)=>{const z=zoneOf(nx,ny);if(z!==zone){zone=z;zSince=performance.now();paint()}};
+ const msg=(cl,cm,cs)=>{$('#cl').textContent=cl;$('#cm').textContent=cm;$('#cs').innerHTML=cs};
+ const go=()=>{if(state!=='ready')return;state='back';readyAt=performance.now()+900;msg('','Эхэллээ!','')};
+ ACT.mvgo=go;
+ ptrFn=(x,y)=>{mode='ptr';setPos((x-innerWidth/2)/(innerWidth/2),(y-innerHeight/2)/(innerHeight/2))};
+ keyFn=n=>{
+  if(n==='ok'){go();return true}
+  if(!['up','down','left','right'].includes(n))return true;
+  mode='key';if(state!=='go')return true;
+  if(n==='up')vy=-1;if(n==='down')vy=1;if(n==='left')vx=-1;if(n==='right')vx=1;
+  if(kid){if(n==='up'||n==='down')vx=0;else vy=0}
+  zone=-1;setPos(vx*.8,vy*.8);return true};
+ const next=()=>{
+  const r=Math.random();const type=kid?(r<.12?'stop':'go'):(r<.14?'stop':r<.44?'opp':'go');
+  let d;do{d=dirs[Math.random()*dirs.length|0]}while(d===lastD);lastD=d;
+  cmd={t:type,d};T=type==='stop'?(kid?3:2.5):kid?4.5:Math.max(1.8,3.2-i*.12);
+  app.querySelectorAll('.mt').forEach(e=>e.classList.remove('ok','bad'));
+  if(type==='stop')msg('','✋ Битгий хөдөл!','Голдоо бариад зогс');
+  else msg(type==='opp'?'ЭСРЭГЭЭР!':'',(kid?DIRS[d].s+' ':'')+DIRS[d].n,'');
+  vx=vy=0;state='go';t0=performance.now();tone(type==='stop'?330:type==='opp'?440:600,.1);paint()};
+ const judge=(good,why)=>{
+  const left=Math.max(0,T-(performance.now()-t0)/1000);state='back';i++;bar.style.width='0';
+  const want=cmd.t==='opp'?(cmd.d+4)%8:cmd.d;
+  if(cmd.t!=='stop'){const w=$('#mt'+want);w&&w.classList.add('ok');if(!good&&typeof zone==='number'&&zone!==want){const b=$('#mt'+zone);b&&b.classList.add('bad')}}
+  if(good){const g=cmd.t==='stop'?20:15+Math.round(10*left/T)+(cmd.t==='opp'?5:0);ok++;pts+=g;sGood();msg('','+'+g,'Зөв!')}
+  else{sBad();msg('',why||'Буруу',cmd.t==='opp'?'Эсрэг тал нь: '+DIRS[want].n:cmd.t==='stop'?'':'Зөв нь: '+DIRS[want].n)}
+  $('#sc').textContent=pts;$('#mc').textContent=i+'/'+N;
+  vx=vy=0;if(mode==='key'){zone='home'}
+  readyAt=performance.now()+1100;paint();
+  if(i>=N){state='done';later(()=>finishTurn(pts,`${N} даалгавраас ${ok} зөв`),1500)}};
+ const tick=()=>{const now=performance.now();
+  if(state==='go'){const left=T-(now-t0)/1000;bar.style.width=Math.max(0,left/T*100)+'%';
+   const out=typeof zone==='number';
+   if(cmd.t==='stop'){if(out)judge(false,'Хөдөлчихлөө!');else if(left<=0)judge(true)}
+   else if(out&&now-zSince>=(mode==='key'?(kid?250:650):280))judge(zone===(cmd.t==='opp'?(cmd.d+4)%8:cmd.d));
+   else if(left<=0)judge(false,'Хоцорлоо!')}
+  else if(state==='back'&&now>=readyAt){
+   if(mode==='key'||zone==='home')next();
+   else if($('#cs').dataset.w!=='1'){$('#cs').dataset.w='1';msg('','⊙','Пультаа голд нь буцааж чиглүүл')}}
+  if(state==='go')$('#cs').dataset.w='';
+  raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+}
+
+/* --- 4. Хурдан тооцоо --- */
 function mathQ(kid){let a,b,op,ans;const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
  const t=r(0,kid?1:3);
  if(t===0){a=r(kid?1:10,kid?10:60);b=r(kid?1:10,kid?10:40);op='+';ans=a+b}
@@ -351,7 +421,7 @@ function playMath(){
  nq();raf=requestAnimationFrame(tick);
 }
 
-/* --- 4. Цагийн мэдрэмж --- */
+/* --- 5. Цагийн мэдрэмж --- */
 function playTime(){
  const p=cur(),hideAt=p.kid?5:3,TG=10;let t0=0,state=0;
  app.innerHTML=`${topBar('Зорилго: 10.00 секунд')}<p>${p.kid?'Эхний 5 секундэд':'Эхний 3 секундэд'} цаг харагдана, дараа нь нуугдана.</p><div class="clock" id="ck">0.00</div><div class="fb" id="fb">Эхлэхийн тулд OK дар</div>
@@ -394,7 +464,7 @@ function pauseMenu(){
 }
 
 /* ---------- Үйлдлүүд ---------- */
-const PLAY={quiz:playQuiz,mem:playMem,math:playMath,time:playTime};
+const PLAY={quiz:playQuiz,mem:playMem,move:playMove,math:playMath,time:playTime};
 const ACT={
  lk:v=>lockKey(v),
  setup,start,handoff,next,board,final,closeOv,
