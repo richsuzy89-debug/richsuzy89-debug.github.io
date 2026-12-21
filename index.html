@@ -1002,6 +1002,7 @@ requestAnimationFrame(loop);
 /* ---------- Тоглоомын код (худалдан авсан эсэх) ---------- */
 const API=(window.GAME_API||'').replace(/\/+$/,'');
 const LK='gb_unlock';
+try{if(/[?&]reset\b/.test(location.search)){localStorage.removeItem(LK);history.replaceState(null,'',location.pathname)}}catch(e){}
 function unlocked(){if(!API)return true;try{return !!localStorage.getItem(LK)}catch(e){return false}}
 function devId(){let d=null;try{d=localStorage.getItem('gb_dev')}catch(e){}
  if(!d){const b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);d=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('gb_dev',d)}catch(e){}}return d}
