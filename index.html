@@ -156,6 +156,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 /* ===== Баярын загвар ===== */
 .hb{position:fixed;left:2vw;bottom:2.5vh;z-index:6;font-size:.7em;padding:.45em 1em;display:none}
 .hb.on{display:block}
+.nov .vbtn,.nov [data-a=wvoice],.nov [data-a=spvoice]{display:none!important}
 .vbtn{position:fixed;right:2vw;bottom:2.5vh;z-index:6;font-size:.7em;padding:.45em 1em}
 .tsc{display:flex;gap:1.6vw;align-items:stretch}
 .tp{--tc:var(--red);display:flex;align-items:center;gap:.7em;padding:.2em 1.1em;border-radius:1em;border:.18em solid var(--tc);background:rgba(10,6,40,.55);font:800 1.3em Rubik,sans-serif;color:var(--tc);transition:transform .3s,box-shadow .3s}
@@ -578,13 +579,13 @@ function playQuiz(KB=QK,AB=QA,pk='k',pa='a',N=3){
   app.innerHTML=`${topBar(`Асуулт ${qi+1}/${N} · <b class="gold">${pts}</b>`)}<div class="q">${esc(q[0])}</div>
   <div class="dia">${opts.map((o,i)=>`<div class="opt o${i}" data-a="ans" data-v="${i}"><span class="kk c${i}">${ARW[i]}</span><span>${esc(q[o+1])}</span></div>`).join('')}<div class="mid" id="tm">${T}</div></div>
   <button class="f vbtn" data-a="qvoice">🎤 Дуугаар хариулах</button>
-  ${hint('Сумаар эсвэл өнгөт товчоор хариулна · OK дарж дуугаар хэлнэ')}`;
+  ${hint('Сумаар эсвэл өнгөт товчоор хариулна'+vHint())}`;
   const answer=i=>{if(done)return;done=true;cancelAnimationFrame(raf);const left=Math.max(0,T-(performance.now()-t0)/1000);
    const els=app.querySelectorAll('.opt');els.forEach((e,j)=>e.classList.add(j===correct?'ok':j===i?'bad':'dim'));
    if(i===correct){const g=100+Math.round(50*left/T);pts+=g;right++;sGood();$('#tm').textContent='+'+g}else{sBad();$('#tm').textContent=i===-1?'Цаг дууслаа':'✗'}
    later(()=>{qi++;qi<N?ask():finishTurn(pts,`${N} асуултаас ${right} зөв`)},1700)};
   ACT.ans=v=>answer(+v);
-  const voice=()=>{if(done)return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps};
+  const voice=()=>{if(done||!canVoice())return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps};
    voiceAnswer(q[1],ok=>{resume();answer(ok?correct:-2)},()=>{resume();raf=requestAnimationFrame(tick)})};
   ACT.qvoice=voice;
   keyFn=n=>{if(n in DIRIDX){answer(DIRIDX[n]);return true}if(n==='ok'){voice();return true}return true};
@@ -681,11 +682,11 @@ function mathQ(kid){let a,b,op,ans;const r=(x,y)=>x+Math.floor(Math.random()*(y-
 function playMath(){
  const p=cur(),T=p.kid?45:30;let pts=0,ok=0,bad=0,q,t0=performance.now(),lock=false;
  app.innerHTML=`${topBar(`Оноо: <b class="gold" id="sc">0</b>`)}<div class="clock" id="mq" style="font-size:clamp(50px,8vw,170px)"></div><div class="fb" id="fb"></div>
- <div class="dia" id="mo" style="width:min(70vw,1100px)"></div><button class="f vbtn" data-a="mvoice">🎤 Дуугаар хариулах</button>${hint('Сумаар зөв хариултыг сонго · OK дарж дуугаар хэлнэ')}`;
+ <div class="dia" id="mo" style="width:min(70vw,1100px)"></div><button class="f vbtn" data-a="mvoice">🎤 Дуугаар хариулах</button>${hint('Сумаар зөв хариултыг сонго'+vHint())}`;
  const nq=()=>{q=mathQ(p.kid);$('#mq').textContent=q.text;$('#mo').innerHTML=q.opts.map((o,i)=>`<div class="opt o${i}" data-a="mans" data-v="${i}" style="justify-content:center"><span class="kk c${i}">${ARW[i]}</span><span style="font-size:1.4em">${o}</span></div>`).join('')+`<div class="mid" id="tm"></div>`};
  const ans=i=>{if(lock)return;if(q.opts[i]===q.ans){pts+=25;ok++;sGood();$('#fb').textContent='Зөв!';$('#fb').style.color='var(--grn)'}else{pts=Math.max(0,pts-10);bad++;sBad();$('#fb').textContent='Буруу';$('#fb').style.color='var(--red)'}$('#sc').textContent=pts;nq()};
  ACT.mans=v=>ans(+v);
- const voice=()=>{if(lock)return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps;raf=requestAnimationFrame(tick)};
+ const voice=()=>{if(lock||!canVoice())return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps;raf=requestAnimationFrame(tick)};
   voiceAnswer(String(q.ans),ok=>{resume();ans(ok?q.opts.indexOf(q.ans):q.opts.findIndex(o=>o!==q.ans))},resume)};
  ACT.mvoice=voice;
  keyFn=n=>{if(n in DIRIDX)ans(DIRIDX[n]);else if(n==='ok')voice();return true};
@@ -940,21 +941,30 @@ function announce(text,color,sub){document.querySelectorAll('.ann').forEach(e=>e
  tone(523,.12,'triangle',.12);setTimeout(()=>tone(659,.12,'triangle',.12),110);setTimeout(()=>tone(784,.22,'triangle',.12),220);
  try{const ss=window.speechSynthesis,v=ss&&ss.getVoices().find(v=>/^mn/i.test(v.lang));if(v){ss.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;ss.speak(u)}}catch(e){}}
 /* Хариултаа дуугаар хэлэх: дэмждэг бол яриа таних, үгүй бол хариуг нээж багууд өөрсдөө баталгаажуулна */
+/* Хариултаа дуугаар хэлэх: зөвхөн яриа таних боломжтой төхөөрөмж дээр. Хариуг хэзээ ч урьдчилж харуулахгүй. */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function canVoice(){return !!SRC&&!document.body.classList.contains('nov')}
+function noVoice(){document.body.classList.add('nov')}
+if(!SRC)noVoice();
+const vHint=()=>document.body.classList.contains('nov')?'':' · OK дарж дуугаар хэлнэ';
 function voiceAnswer(ans,cb,cancel){
+ if(!canVoice())return;
  closeOv();const ov=document.createElement('div');ov.className='ov';ov.id='vo';let done=false,rec=null;ov._cancel=()=>{done=true;try{rec&&rec.abort()}catch(e){}cancel&&cancel()};
  const fin=ok=>{if(done)return;done=true;ov._cancel=null;try{rec&&rec.abort()}catch(e){}closeOv();cb(ok)};
  const norm=t=>String(t).toUpperCase().replace(/Ё/g,'Е').replace(/[^А-ЯӨҮA-Z0-9]/g,'');
- const reveal=heard=>{ov.innerHTML=`<h2>Зөв хариулт</h2><div class="vans">${esc(ans)}</div>${heard?`<p class="mute">Сонссон: «${esc(heard)}»</p>`:''}
-  <p>Чангаар хэлсэн хариулт тань үүнтэй таарсан уу?</p><div class="row"><button class="f pri" data-a="vyes">✓ Зөв хэлсэн</button><button class="f" data-a="vno">✗ Буруу</button></div>`;ov.querySelector('.f').focus()};
- ACT.vyes=()=>fin(true);ACT.vno=()=>fin(false);ACT.vreveal=()=>reveal('');
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- ov.innerHTML=`<div class="mic">🎤</div><h2>Хариултаа чангаар хэлээрэй!</h2><p class="mute" id="vst">${SR?'Сонсож байна…':'Бүгд сонсож байгаа. Хэлж дууссаны дараа хариуг нээнэ.'}</p>
- <div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f pri" data-a="vreveal">Хэлж дууслаа · Хариуг харах</button></div>`;
- document.body.appendChild(ov);ov.querySelector('.pri').focus();
- if(SR){try{rec=new SR();rec.lang='mn-MN';rec.maxAlternatives=5;rec.interimResults=false;
-  rec.onresult=e=>{const alts=[...e.results[0]].map(r=>r.transcript);const hit=alts.some(t=>norm(t).includes(norm(ans)));
-   if(hit){const st=$('#vst');if(st)st.textContent='Сонслоо: «'+alts[0]+'»';setTimeout(()=>fin(true),700)}else if(!done)reveal(alts[0])};
-  rec.onerror=()=>{const st=$('#vst');if(st&&!done)st.textContent='Дуу танигдсангүй. Хэлж дууссаны дараа хариуг нээнэ үү.'};rec.start()}catch(e){}}
+ const st=t=>{const e=ov.querySelector('#vst');if(e)e.textContent=t};
+ const listen=()=>{if(done)return;let got=false;ov.querySelector('.again').style.display='none';st('Сонсож байна…');
+  try{rec=new SRC();rec.lang='mn-MN';rec.maxAlternatives=5;rec.interimResults=false;
+   rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(r=>r.transcript);const hit=alts.some(t=>norm(t).includes(norm(ans)));
+    st('Сонслоо: «'+alts[0]+'»'+(hit?'':' — буруу'));setTimeout(()=>fin(hit),hit?700:1600)};
+   rec.onerror=e=>{if(done)return;if(/not-allowed|service-not-allowed|network|audio-capture/.test(e.error||'')){noVoice();st('Энэ төхөөрөмж дээр дуу таних боломжгүй байна. Товчоор хариулна уу.');setTimeout(()=>{if(!done){done=true;ov._cancel=null;closeOv();cancel&&cancel()}},2200);return}
+    st('Дуу сонсогдсонгүй. Дахин хэлээрэй.');ov.querySelector('.again').style.display=''};
+   rec.onend=()=>{if(!got&&!done&&!document.body.classList.contains('nov')){st('Дуу сонсогдсонгүй. Дахин хэлээрэй.');ov.querySelector('.again').style.display='';ov.querySelector('.again').focus()}};
+   rec.start()}catch(e){noVoice();st('Энэ төхөөрөмж дээр дуу таних боломжгүй байна.')}};
+ ACT.vagain=listen;
+ ov.innerHTML=`<div class="mic">🎤</div><h2>Хариултаа чангаар хэлээрэй!</h2><p class="mute" id="vst">Сонсож байна…</p>
+ <div class="row"><button class="f" data-a="closeOv">Болих</button><button class="f pri again" data-a="vagain">🎤 Дахин хэлэх</button></div>`;
+ document.body.appendChild(ov);ov.querySelector('.f').focus();listen();
 }
 function pauseMenu(){
  if(document.querySelector('.ov'))return;const ov=document.createElement('div');ov.className='ov';
