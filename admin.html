@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админ · Гэр бүлийн тэмцээн</title>
+<style>
+body{margin:0;background:#170f45;color:#fff8ec;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+input,button{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid #555;margin:4px 0}
+button{background:#ff4d5e;color:#fff;border:0;cursor:pointer}
+.code{font:800 40px system-ui;color:#ffc93c;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
+.err{color:#ff8a95}
+</style>
+</head>
+<body>
+<main>
+<h1>Админ</h1>
+<p>Admin key (зөвхөн энэ төхөөрөмжид хадгалагдана):<br><input id="key" type="password" size="30"> <button id="save">Хадгалах</button></p>
+<h2>Гараар код үүсгэх</h2>
+<p>Messenger, данс шилжүүлгээр зарсан үед ашиглана.</p>
+<input id="note" placeholder="Тэмдэглэл: худалдан авагчийн нэр, утас" size="40"> <button id="mk">Код үүсгэх</button>
+<div class="code" id="code"></div>
+<h2>Захиалгууд <button id="ld">Ачаалах</button></h2>
+<p id="sum"></p>
+<table><thead><tr><th>Огноо</th><th>Дүн</th><th>Төлөв</th><th>Код</th><th>Утас</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="err" id="err"></p>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var API=(window.GAME_API||'').replace(/\/+$/,''),$=function(i){return document.getElementById(i)};
+  try{$('key').value=localStorage.getItem('gb_admin')||''}catch(e){}
+  function call(path,opt){opt=opt||{};opt.headers={'Content-Type':'application/json','X-Admin-Key':$('key').value};
+    $('err').textContent='';
+    return fetch(API+path,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Алдаа');return d})}).catch(function(e){$('err').textContent=e.message;throw e})}
+  $('save').addEventListener('click',function(){try{localStorage.setItem('gb_admin',$('key').value)}catch(e){}});
+  $('mk').addEventListener('click',function(){call('/api/admin/code',{method:'POST',body:JSON.stringify({note:$('note').value})}).then(function(d){$('code').textContent=d.code}).catch(function(){})});
+  $('ld').addEventListener('click',function(){call('/api/admin/orders').then(function(list){
+    var tb=$('rows');tb.textContent='';var paid=0,sum=0;
+    list.forEach(function(o){var tr=document.createElement('tr');
+      [new Date(o.created).toLocaleString(),o.amount+'₮',o.status==='PAID'?'Төлсөн':'Хүлээгдэж буй',o.code||'',o.phone||''].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+      tb.appendChild(tr);if(o.status==='PAID'){paid++;sum+=o.amount}});
+    $('sum').textContent='Төлсөн: '+paid+' захиалга, нийт '+sum.toLocaleString('en-US')+'₮';
+  }).catch(function(){})});
+})();
+</script>
+</body>
+</html>

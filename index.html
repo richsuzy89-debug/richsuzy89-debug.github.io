@@ -83,6 +83,11 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .step.now{background:var(--red)}
 .step small{color:var(--mute)}
 .step.now small{color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vh;width:min(46vh,80vw);margin-top:2vh}
+.kp button{font-size:1.3em;padding:.3em}
+.lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.25em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
+.lockw{display:flex;gap:5vw;align-items:center;justify-content:center;flex-wrap:wrap}
+.lockq{background:#fff;border-radius:1em;padding:1vh;width:min(26vh,40vw);height:min(26vh,40vw)}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:2em auto 6em minmax(0,1fr) 3.5em}.step{width:42vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -92,6 +97,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 <canvas id="fx"></canvas>
 <div class="bar" id="bar" style="width:0"></div>
 <main id="app"><h1>Шинэ жилийн гэр бүлийн тэмцээн</h1><p class="mute">Ачаалж байна…</p></main>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), app=$('#app'), bar=$('#bar');
@@ -390,6 +396,7 @@ function pauseMenu(){
 /* ---------- Үйлдлүүд ---------- */
 const PLAY={quiz:playQuiz,mem:playMem,math:playMath,time:playTime};
 const ACT={
+ lk:v=>lockKey(v),
  setup,start,handoff,next,board,final,closeOv,
  home:()=>{closeOv();title()},
  play:()=>{clearAll();S.phase='play';PLAY[ROUNDS[S.round].id]()},
@@ -418,10 +425,54 @@ function loop(t){
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
+
+/* ---------- Тоглоомын код (худалдан авсан эсэх) ---------- */
+const API=(window.GAME_API||'').replace(/\/+$/,'');
+const LK='gb_unlock';
+function unlocked(){if(!API)return true;try{return !!localStorage.getItem(LK)}catch(e){return false}}
+function devId(){let d=null;try{d=localStorage.getItem('gb_dev')}catch(e){}
+ if(!d){const b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);d=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('gb_dev',d)}catch(e){}}return d}
+let lockCode='',lockBusy=false;
+const buyUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'buy.html';
+function lockScreen(msg){
+ clearAll();S.phase='lock';lockCode='';
+ const u=buyUrl(),short=u.replace(/^https?:\/\//,'');
+ app.innerHTML=`<h2>Тоглоомын кодоо оруулна уу</h2>
+ <div class="lockw"><div><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div>
+ <div><img class="lockq" alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=${encodeURIComponent(u)}">
+ <p class="mute" style="font-size:.8em">Код байхгүй бол утсаараа уншуулж<br>эсвэл <span class="gold">${esc(short)}</span><br>хаягаар худалдан авна</p></div></div>
+ ${hint('Пультын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span> ашиглана')}`;
+ const q=app.querySelector('.lockq');q&&q.addEventListener('error',()=>q.remove());
+ drawCode();focusFirst();
+}
+function drawCode(){const e=$('#lc');if(e)e.textContent=(lockCode+'------').slice(0,6).replace(/-/g,'•')}
+function lockKey(v){
+ if(lockBusy)return;
+ if(v==='⌫'){lockCode=lockCode.slice(0,-1);drawCode();return}
+ if(v==='OK'){if(lockCode.length===6)submitCode();return}
+ if(lockCode.length<6){lockCode+=v;sTick();drawCode();if(lockCode.length===6)submitCode()}
+}
+function submitCode(){
+ lockBusy=true;const m=$('#lm');m.textContent='Шалгаж байна…';m.style.color='';
+ fetch(API+'/api/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:lockCode,device:devId()})})
+ .then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok)throw new Error(d.error||'Код буруу байна');return d}))
+ .then(()=>{try{localStorage.setItem(LK,lockCode)}catch(e){}sGood();fireworks();title()})
+ .catch(e=>{sBad();lockCode='';drawCode();m.textContent=e.message==='Failed to fetch'||e.name==='TypeError'?'Интернэт холболтоо шалгана уу':e.message;m.style.color='var(--red)'})
+ .then(()=>{lockBusy=false});
+}
+addEventListener('keydown',e=>{
+ if(S.phase!=='lock')return;
+ const c=e.keyCode;let d=null;
+ if(/^[0-9]$/.test(e.key))d=e.key;else if(c>=48&&c<=57)d=String(c-48);else if(c>=96&&c<=105)d=String(c-96);
+ const back=e.key==='Backspace'||c===8||c===461||c===10009||e.key==='Escape';
+ if(d===null&&!back)return;
+ e.preventDefault();e.stopImmediatePropagation();lockKey(d===null?'⌫':d);
+},true);
 /* ---------- Хадгалалт ---------- */
 const H=window.claude?.hot;
 H?.snapshot(()=>({players:S.players,round:S.round,inGame:!['title','setup'].includes(S.phase)}));
-const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players;S.round=d.round|0;if(d.inGame){pool={k:shuffle(QK),a:shuffle(QA)};S.last={};board();return}}title()};
+const boot=d=>{if(!unlocked()){lockScreen();return}if(d&&d.players&&d.players.length){S.players=d.players;S.round=d.round|0;if(d.inGame){pool={k:shuffle(QK),a:shuffle(QA)};S.last={};board();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
 }
 </script>
