@@ -2,3 +2,5 @@
    Cloudflare Worker-оо байршуулсны дараа хаягийг энд бичнэ, жишээ нь:
    window.GAME_API = 'https://shinejil-api.suzy.workers.dev'; */
 window.GAME_API = 'https://shinejil-api.richsuzy89.workers.dev';
+/* «Түрүүлж дар» тоглоомын серверийн хаяг (buzzer/README.md). Хоосон бол тэр тоглоом цэсэнд харагдахгүй. */
+window.BUZZ_API = '';
