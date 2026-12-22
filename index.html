@@ -30,7 +30,7 @@ button.pri{background:var(--red);border-color:var(--red)}
 .grid.many{margin:1.5vh 0}.grid.many .pc{padding:.6vw 1vw;gap:.35vw}.grid.many .av{font-size:.8em}.grid.many .pc button{font-size:.72em;padding:.25em .5em}
 .k{display:inline-block;padding:0 .4em;border-radius:.3em;background:rgba(255,255,255,.15);font-family:Rubik;color:var(--ink)}
 .av{width:2.4em;height:2.4em;border-radius:50%;display:inline-grid;place-items:center;font-family:Rubik;font-weight:800;color:#170f45;font-size:1.2em;flex:none;box-shadow:inset 0 -.25em 0 rgba(0,0,0,.18)}
-.av.big{font-size:3em}
+.av.big{font-size:3em;color:#170f45}
 /* title */
 .tree{width:min(26vh,40vw);margin-bottom:2vh}
 .tag{font-size:.8em;color:var(--gold);margin-bottom:1vh}
@@ -86,6 +86,8 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .br b{font-family:Rubik;text-align:end}
 .plus{color:var(--grn);font-size:.7em;margin-inline-start:.4em}
 .pod{display:flex;align-items:flex-end;gap:2vw;margin:3vh 0}
+.pod.fin{margin:2vh 0 1.2vh}.fin .st{gap:.6vh;line-height:1.2}.fin .av{font-size:min(1.2em,3vh)}.fin .av.big{font-size:min(3em,6vh)}
+.wn{font-size:min(5.6vw,9vh)}.wn.many{font-size:min(3.4vw,5.5vh)}
 .st{display:flex;flex-direction:column;align-items:center;gap:1vh;width:18vw}
 .st .blk{width:100%;border-radius:1em 1em 0 0;display:grid;place-items:start center;padding-top:1vh;font-family:Rubik;font-weight:800;font-size:2em;color:#170f45}
 .steps{display:flex;gap:1.5vw;margin:3vh 0;flex-wrap:wrap;justify-content:center}
@@ -1053,9 +1055,9 @@ function board(){
 }
 function final(){
  clearAll();S.phase='final';const R=ranked(),top=R.filter(x=>x.rank===1);
- S.started=false;const pod=[R[1],R[0],R[2]].filter(Boolean),H={1:'34vh',2:'24vh',3:'16vh'};
- app.innerHTML=`<div class="tag">Шинэ оны аварга</div><h1>${top.map(x=>esc(x.p.name)).join(', ')}!</h1>
- <div class="pod">${pod.map(({p,rank})=>`<div class="st">${av(p,rank===1?'big':'')}<h3>${esc(p.name)}</h3><span class="gold">${p.score} оноо</span><div class="blk" style="height:${H[rank]||'12vh'};background:${p.color}">${rank}</div></div>`).join('')}</div>
+ S.started=false;const pod=[R[1],R[0],R[2]].filter(Boolean),H={1:'24vh',2:'17vh',3:'11vh'};
+ app.innerHTML=`<div class="tag">Шинэ оны аварга</div><h1 class="wn${top.length>2?' many':''}">${top.map(x=>esc(x.p.name)).join(', ')}!</h1>
+ <div class="pod fin">${pod.map(({p,rank})=>`<div class="st">${av(p,rank===1?'big':'')}<h3>${esc(p.name)}</h3><span class="gold">${p.score} оноо</span><div class="blk" style="height:${H[rank]||'11vh'};background:${p.color}">${rank}</div></div>`).join('')}</div>
  ${R.length>3?`<p class="mute">${R.slice(3).map(x=>`${x.rank}. ${esc(x.p.name)} (${x.p.score})`).join(' · ')}</p>`:''}
  <p>Шинэ оны мэнд хүргэе! Бүгд гайхалтай тогллоо.</p>
  <div class="row" style="margin-top:2vh"><button class="f pri" data-a="start">Дахин тоглох</button><button class="f" data-a="setup">Тоглогч солих</button></div>`;
