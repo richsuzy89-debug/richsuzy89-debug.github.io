@@ -163,6 +163,8 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .bo .opt{justify-content:center;text-align:center;cursor:default;font-size:1.5em;min-height:11vh}
 .bs{position:fixed;top:70vh;left:4vw;right:4vw;height:20vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
 .bs .on{--tc:var(--gold);display:flex;align-items:center;gap:.6em;font:800 clamp(26px,3.4vw,72px)/1.1 Rubik,sans-serif;padding:.25em .8em;border-radius:.5em;background:var(--tc);color:#170f45;animation:pop .3s backwards}
+[data-lk] h3,[data-lk] small{opacity:.55}
+@media(max-width:600px){#app .gm{grid-template-columns:repeat(2,minmax(0,1fr))}#app .gm button{min-height:11vh}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:2em auto 6em minmax(0,1fr) 3.5em}.step{width:42vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ===== Баярын загвар ===== */
@@ -512,7 +514,7 @@ function title(){
  clearAll();S.phase='title';
  app.innerHTML=`${TREE}<div class="yr">2027</div><h1>Шинэ жилийн тэмцээн</h1>
  <p class="mute">Гэр бүл, найз нөхөдтэйгөө. Нэг зурагт, нэг удирдлага: ${ROUNDS.length} тоглоомоос сонгож тоглоно, оноог тоглоом өөрөө тоолно.</p>
- <div class="row" style="margin-top:4vh"><button class="f pri" data-a="setup">Тоглоом эхлүүлэх</button>${S.started?'<button class="f" data-a="menu">Үргэлжлүүлэх</button>':''}</div>
+ ${unlocked()?'':`<p class="gold">${FREE.length} тоглоомыг үнэгүй туршина. Бүх ${ROUNDS.length} тоглоом нэг удаагийн төлбөртэй.</p>`}<div class="row" style="margin-top:4vh"><button class="f pri" data-a="setup">${unlocked()?'Тоглоом эхлүүлэх':'Үнэгүй турших'}</button>${unlocked()?'':'<button class="f" data-a="lock">Бүгдийг нээх</button>'}${S.started?'<button class="f" data-a="menu">Үргэлжлүүлэх</button>':''}</div>
  ${hint('Удирдлагын <span class="k">▲▼◀▶</span> сумаар шилжиж, <span class="k">OK</span> товчоор сонгоно')}`;
  focusFirst();
 }
@@ -552,12 +554,12 @@ function start(){
 }
 function menu(){
  clearAll();closeOv();S.phase='menu';
- app.innerHTML=`<h2>Аль тоглоомыг тоглох вэ?</h2><p class="mute">Дуртай тоглоомоо сонго. Оноо бүх тоглоомоор нийлж тоологдоно.</p>
- <div class="gm">${ROUNDS.map((r,i)=>`<button class="f" data-a="pickGame" data-v="${i}"><h3>${r.name}</h3><small>${r.sub}</small>
- <span class="cnt">${r.id==='word'?(S.wlev>=WLEV?'Бүх сүлжээ дууссан':`Сүлжээ ${S.wlev+1}/${WLEV}`):S.played[r.id]?S.played[r.id]+' удаа тоглосон':''}</span></button>`).join('')}
+ app.innerHTML=`<h2>Аль тоглоомыг тоглох вэ?</h2><p class="mute">${unlocked()?'Дуртай тоглоомоо сонго. Оноо бүх тоглоомоор нийлж тоологдоно.':'Түгжээгүй тоглоомыг үнэгүй туршаарай.'}</p>
+ <div class="gm">${ROUNDS.map((r,i)=>`<button class="f" data-a="pickGame" data-v="${i}"${canPlay(r.id)?'':' data-lk'}><h3>${r.name}</h3><small>${r.sub}</small>
+ <span class="cnt">${!unlocked()?(canPlay(r.id)?'Үнэгүй турших':FREE.includes(r.id)?'🔒 Туршсан':'🔒'):r.id==='word'?(S.wlev>=WLEV?'Бүх сүлжээ дууссан':`Сүлжээ ${S.wlev+1}/${WLEV}`):S.played[r.id]?S.played[r.id]+' удаа тоглосон':''}</span></button>`).join('')}
  <button class="f" data-a="board"><h3>Онооны самбар</h3><small>Одоогийн оноо</small></button></div>
- <div class="row"><button class="f" data-a="setup">Тоглогч солих</button><button class="f pri" data-a="final">Ялагчийг зарлах</button></div>`;
- focusFirst(`[data-a=pickGame][data-v="${S.round}"]`);
+ <div class="row"><button class="f" data-a="setup">Тоглогч солих</button>${unlocked()?'':'<button class="f" data-a="lock">Бүгдийг нээх</button>'}<button class="f pri" data-a="final">Ялагчийг зарлах</button></div>`;
+ focusFirst(`[data-a=pickGame][data-v="${unlocked()||canPlay(ROUNDS[S.round].id)?S.round:Math.max(0,ROUNDS.findIndex(r=>canPlay(r.id)))}"]`);
 }
 function roundIntro(){
  clearAll();S.phase='intro';const n=S.players.length;
@@ -1049,7 +1051,7 @@ function board(){
  clearAll();S.phase='board';const R=ranked(),max=Math.max(1,...S.players.map(p=>p.score)),r=ROUNDS[S.round],wnext=S.started&&r.id==='word'&&S.wlev>0&&S.wlev<WLEV&&Object.keys(S.last).length;
  app.innerHTML=`<div class="tag">${r.id==='word'&&S.wlev>0&&Object.keys(S.last).length?`Үгийн сүлжээ ${S.wlev}/${WLEV} дууслаа`:r.name}</div><h2>Онооны самбар</h2>
  <div class="board">${R.map(({p,rank})=>{const i=S.players.indexOf(p),g=S.last[i];return`<div class="br${rank===1&&p.score>0?' first':''}"><span class="rk">${rank}</span>${av(p)}<span class="nm">${esc(p.name)}</span><div class="tr"><i style="width:0;background:${p.color}" data-w="${p.score/max*100}"></i></div><b>${p.score}${g!=null?`<span class="plus">+${g}</span>`:''}</b></div>`}).join('')}</div>
- <div class="row">${wnext?`<button class="f pri" data-a="pickGame" data-v="${S.round}">Дараагийн сүлжээ (${S.wlev+1}/${WLEV})</button>`:''}<button class="f${wnext?'':' pri'}" data-a="menu">Тоглоом сонгох</button><button class="f" data-a="final">Ялагчийг зарлах</button></div>`;
+ <div class="row">${wnext?`<button class="f pri" data-a="pickGame" data-v="${S.round}">Дараагийн сүлжээ (${S.wlev+1}/${WLEV})</button>`:''}<button class="f${wnext?'':' pri'}" data-a="menu">Тоглоом сонгох</button>${unlocked()?'':`<button class="f" data-a="lock">Бүх ${ROUNDS.length} тоглоомыг нээх</button>`}<button class="f" data-a="final">Ялагчийг зарлах</button></div>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('.tr i').forEach(e=>e.style.width=e.dataset.w+'%')));
  focusFirst();
 }
@@ -1108,8 +1110,9 @@ const ACT={
  lk:v=>lockKey(v),
  setup,start,handoff,next,board,final,closeOv,
  home:()=>{closeOv();title()},
- play:()=>{clearAll();S.phase='play';const id=ROUNDS[S.round].id;if(S.turn===0)S.games++;PLAY[id]();if(S.turn===0)S.played[id]=(S.played[id]||0)+1},
- menu,pickGame:v=>{S.round=+v;roundIntro()},
+ play:()=>{clearAll();S.phase='play';const id=ROUNDS[S.round].id;if(S.turn===0){if(!canPlay(id)){lockScreen();return}markTried(id);S.games++}PLAY[id]();if(S.turn===0)S.played[id]=(S.played[id]||0)+1},
+ menu,lock:()=>{closeOv();lockScreen()},buy:()=>{location.href=buyUrl()},
+ pickGame:v=>{if(!canPlay(ROUNDS[+v].id)){lockScreen('Энэ тоглоом бүрэн хувилбарт нээгдэнэ');return}S.round=+v;roundIntro()},
  tname:v=>teamName(+v),
  setTeam:v=>{const[i,n]=v.split('|');S.teams[+i]=n;closeOv();roundIntro();focusFirst(`[data-a=tname][data-v="${i}"]`)},
  typedTeam:v=>{const n=$('#tn').value.trim();if(n)S.teams[+v]=n;closeOv();roundIntro();focusFirst(`[data-a=tname][data-v="${v}"]`)},
@@ -1143,6 +1146,11 @@ requestAnimationFrame(loop);
 const API=(window.GAME_API||'').replace(/\/+$/,'');
 const LK='gb_unlock';
 try{if(/[?&]reset\b/.test(location.search)){localStorage.removeItem(LK);history.replaceState(null,'',location.pathname)}}catch(e){}
+/* Үнэгүй турших тоглоом: код оруулаагүй төхөөрөмж дээр тус бүрийг нэг удаа */
+const FREE=['spin','quiz'],TK='gb_try';
+let tried=[];try{tried=JSON.parse(localStorage.getItem(TK))||[]}catch(e){}
+const canPlay=id=>unlocked()||(FREE.includes(id)&&!tried.includes(id));
+function markTried(id){if(unlocked()||tried.includes(id))return;tried.push(id);try{localStorage.setItem(TK,JSON.stringify(tried))}catch(e){}}
 function unlocked(){if(!API)return true;try{return !!localStorage.getItem(LK)}catch(e){return false}}
 function devId(){let d=null;try{d=localStorage.getItem('gb_dev')}catch(e){}
  if(!d){const b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);d=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('gb_dev',d)}catch(e){}}return d}
@@ -1155,9 +1163,9 @@ function lockScreen(msg){
  <p class="mute" style="margin-top:1vh">Тоглоомыг худалдаж авахдаа гүйлгээний утгад бичсэн дугаар</p>
  <div class="lockw"><div><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
  <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div>
- <div style="max-width:30vw"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
- <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p></div></div>
- ${hint('Пультын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span>')}`;
+ <div style="max-width:max(30vw,280px)"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
+ <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p><div class="row" style="font-size:.75em"><button class="f" data-a="home">Буцах</button><button class="f" data-a="buy">Худалдан авах</button></div></div></div>
+ ${hint('Удирдлагын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span>')}`;
  drawCode();focusFirst();drawQR(buyUrl());
 }
 function drawQR(text,box=$('#lq')){
@@ -1186,12 +1194,12 @@ addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(e.key))d=e.key;else if(c>=48&&c<=57)d=String(c-48);else if(c>=96&&c<=105)d=String(c-96);
  const back=e.key==='Backspace'||c===8||c===461||c===10009||e.key==='Escape';
  if(d===null&&!back)return;
- e.preventDefault();e.stopImmediatePropagation();lockKey(d===null?'⌫':d);
+ e.preventDefault();e.stopImmediatePropagation();if(d===null&&!lockCode&&!lockBusy){title();return}lockKey(d===null?'⌫':d);
 },true);
 /* ---------- Хадгалалт ---------- */
 const H=window.claude?.hot;
 H?.snapshot(()=>({teams:S.teams,players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
-const boot=d=>{if(!unlocked()){lockScreen();return}if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
+const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
 }
 </script>
