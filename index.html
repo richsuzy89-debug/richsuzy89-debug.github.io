@@ -100,6 +100,8 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.18em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
 .lockw{display:flex;gap:5vw;align-items:center;justify-content:center;flex-wrap:wrap}
 .lockq{background:#fff;border-radius:1em;padding:1.5vh;width:min(28vh,24vw);height:min(28vh,24vw);margin:2vh auto 1vh;display:grid;place-items:center;color:#170f45;font:800 3em Rubik}
+@media(orientation:portrait) and (max-width:700px){.lockw .tvb{display:none}.lockw .pay{order:-1}#app>.lkt{display:none}}
+@media not all and (orientation:portrait) and (max-width:700px){.lockw .phb{display:none}}
 .lockq img{width:100%;height:100%;image-rendering:pixelated}
 .mt{position:fixed;width:min(15vh,11vw);height:min(15vh,11vw);border-radius:1.2em;background:var(--card);border:.18em solid rgba(255,255,255,.2);display:grid;place-items:center;font:800 min(9vh,6.5vw)/1 Rubik,sans-serif;color:var(--mute);transition:transform .12s,background .12s,border-color .12s}
 .mt.hv{border-color:var(--gold);color:var(--ink);transform:scale(1.08);box-shadow:0 0 1.4em rgba(255,201,60,.5)}
@@ -553,6 +555,7 @@ function start(){
  S.players.forEach(p=>p.score=0);S.played={};S.wlev=0;S.games=0;S.started=true;S.wpool=null;S.spool=null;S.bpool=null;pool={k:shuffle(QK),a:shuffle(QA)};menu();
 }
 function menu(){
+ hit('menu');
  clearAll();closeOv();S.phase='menu';
  app.innerHTML=`<h2>Аль тоглоомыг тоглох вэ?</h2><p class="mute">${unlocked()?'Дуртай тоглоомоо сонго. Оноо бүх тоглоомоор нийлж тоологдоно.':'Түгжээгүй тоглоомыг үнэгүй туршаарай.'}</p>
  <div class="gm">${ROUNDS.map((r,i)=>`<button class="f" data-a="pickGame" data-v="${i}"${canPlay(r.id)?'':' data-lk'}><h3>${r.name}</h3><small>${r.sub}</small>
@@ -1048,6 +1051,7 @@ function playBuzz(){
 /* ---------- Онооны самбар ---------- */
 function ranked(){const s=[...S.players].sort((a,b)=>b.score-a.score);return s.map((p,i)=>({p,rank:1+s.findIndex(q=>q.score===p.score)}))}
 function board(){
+ if(S.played[ROUNDS[S.round].id])hit('try_end');
  clearAll();S.phase='board';const R=ranked(),max=Math.max(1,...S.players.map(p=>p.score)),r=ROUNDS[S.round],wnext=S.started&&r.id==='word'&&S.wlev>0&&S.wlev<WLEV&&Object.keys(S.last).length;
  app.innerHTML=`<div class="tag">${r.id==='word'&&S.wlev>0&&Object.keys(S.last).length?`Үгийн сүлжээ ${S.wlev}/${WLEV} дууслаа`:r.name}</div><h2>Онооны самбар</h2>
  <div class="board">${R.map(({p,rank})=>{const i=S.players.indexOf(p),g=S.last[i];return`<div class="br${rank===1&&p.score>0?' first':''}"><span class="rk">${rank}</span>${av(p)}<span class="nm">${esc(p.name)}</span><div class="tr"><i style="width:0;background:${p.color}" data-w="${p.score/max*100}"></i></div><b>${p.score}${g!=null?`<span class="plus">+${g}</span>`:''}</b></div>`}).join('')}</div>
@@ -1111,7 +1115,7 @@ const ACT={
  setup,start,handoff,next,board,final,closeOv,
  home:()=>{closeOv();title()},
  play:()=>{clearAll();S.phase='play';const id=ROUNDS[S.round].id;if(S.turn===0){if(!canPlay(id)){lockScreen();return}markTried(id);S.games++}PLAY[id]();if(S.turn===0)S.played[id]=(S.played[id]||0)+1},
- menu,lock:()=>{closeOv();lockScreen()},buy:()=>{location.href=buyUrl()},
+ menu,lock:()=>{closeOv();lockScreen()},buy:()=>{hit('to_buy');location.href=buyUrl()+'#pay'},
  pickGame:v=>{if(!canPlay(ROUNDS[+v].id)){lockScreen('Энэ тоглоом бүрэн хувилбарт нээгдэнэ');return}S.round=+v;roundIntro()},
  tname:v=>teamName(+v),
  setTeam:v=>{const[i,n]=v.split('|');S.teams[+i]=n;closeOv();roundIntro();focusFirst(`[data-a=tname][data-v="${i}"]`)},
@@ -1150,21 +1154,24 @@ try{if(/[?&]reset\b/.test(location.search)){localStorage.removeItem(LK);history.
 const FREE=['spin','quiz'],TK='gb_try';
 let tried=[];try{tried=JSON.parse(localStorage.getItem(TK))||[]}catch(e){}
 const canPlay=id=>unlocked()||(FREE.includes(id)&&!tried.includes(id));
-function markTried(id){if(unlocked()||tried.includes(id))return;tried.push(id);try{localStorage.setItem(TK,JSON.stringify(tried))}catch(e){}}
+function markTried(id){if(unlocked()||tried.includes(id))return;hit('try');tried.push(id);try{localStorage.setItem(TK,JSON.stringify(tried))}catch(e){}}
+/* Нэргүй тоолуур (config.js): зөвхөн худалдаж аваагүй төхөөрөмж */
+function hit(k){if(window.gbHit&&!unlocked())gbHit(k)}
 function unlocked(){if(!API)return true;try{return !!localStorage.getItem(LK)}catch(e){return false}}
 function devId(){let d=null;try{d=localStorage.getItem('gb_dev')}catch(e){}
  if(!d){const b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);d=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('gb_dev',d)}catch(e){}}return d}
 let lockCode='',lockBusy=false;
 const buyUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'buy.html';
 function lockScreen(msg){
- clearAll();S.phase='lock';lockCode='';
+ clearAll();S.phase='lock';lockCode='';hit('lock');
  const short=location.hostname==='richsuzy89-debug.github.io'?'is.gd/gerbulavah':buyUrl().replace(/^https?:\/\//,'');
- app.innerHTML=`<h2>Утасны дугаараа оруулна уу</h2>
- <p class="mute" style="margin-top:1vh">Тоглоомыг худалдаж авахдаа гүйлгээний утгад бичсэн дугаар</p>
- <div class="lockw"><div><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ app.innerHTML=`<h2 class="lkt">Утасны дугаараа оруулна уу</h2>
+ <p class="mute lkt" style="margin-top:1vh">Тоглоомыг худалдаж авахдаа гүйлгээний утгад бичсэн дугаар</p>
+ <div class="lockw"><div><p class="phb" style="margin:0 0 1vh">Төлсөн бол утасны дугаараа оруулна</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
  <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div>
- <div style="max-width:max(30vw,280px)"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
- <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p><div class="row" style="font-size:.75em"><button class="f" data-a="home">Буцах</button><button class="f" data-a="buy">Худалдан авах</button></div></div></div>
+ <div class="pay" style="max-width:max(30vw,280px)"><div class="phb"><h2>Бүх ${ROUNDS.length} тоглоомыг нээе</h2><p class="mute" style="margin:1vh 0">Нэг удаа төлөөд хүссэнээрээ тоглоно. Утас, зурагт хоёр дээрээ нээж болно.</p></div>
+ <div class="tvb"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
+ <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p></div><div class="row" style="font-size:.75em"><button class="f" data-a="home">Буцах</button><button class="f pri" data-a="buy">Худалдан авах</button></div></div></div>
  ${hint('Удирдлагын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span>')}`;
  drawCode();focusFirst();drawQR(buyUrl());
 }
@@ -1201,6 +1208,7 @@ const H=window.claude?.hot;
 H?.snapshot(()=>({teams:S.teams,players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
 const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
+hit('game');if(/web0s|webos|tizen|smart-?tv|bravia|android tv|googletv/i.test(navigator.userAgent))hit('game_tv');
 }
 </script>
 </body>
