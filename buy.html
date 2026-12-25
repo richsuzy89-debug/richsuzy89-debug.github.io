@@ -168,6 +168,8 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
   $('gameurl').textContent=location.hostname==='richsuzy89-debug.github.io'?'is.gd/gerbul':gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
   var poll=0, orderId=null;
   var tvId='';
+  var hit=window.gbHit||function(){};
+  hit('buy');if(/[?&]fbclid=/.test(location.search))hit('buy_fb');
   function savedCode(){try{return localStorage.getItem('gb_code')||''}catch(e){return''}}
   function claimTv(code){
     return api('/api/pair/'+tvId+'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})});
@@ -244,12 +246,12 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
       try{$('bkphone').value=localStorage.getItem('gb_phone')||''}catch(e){}
     }
   }).catch(function(){});
-  document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;var t=$(b.getAttribute('data-copy')).textContent;
+  document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;hit('copy');var t=$(b.getAttribute('data-copy')).textContent;
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Хуулсан'},function(){b.textContent=t})});
   function bkCheck(){
     api('/api/phone/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:bkPhone})}).then(function(d){
       say('bkerr','');
-      if(d.paid&&d.code){$('bkwait').hidden=true;renderDone({code:d.code,mode:'bank',phone:bkPhone});return}
+      if(d.paid&&d.code){hit('paid');$('bkwait').hidden=true;renderDone({code:d.code,mode:'bank',phone:bkPhone});return}
       if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,5000);
       else{$('bkwait').hidden=true;$('bkcheck').disabled=false;say('bkerr','Төлбөр хараахан ороогүй байна. Гүйлгээний утгад '+bkPhone+' гэж бичсэн эсэхээ шалгаад дахин оролдоно уу. Асуудал гарвал «Гэрбүл TV» Facebook хуудсанд бичээрэй.')}
     }).catch(function(e){say('bkerr',e.message);if(Date.now()<bkUntil)bkPoll=setTimeout(bkCheck,8000)});
@@ -257,7 +259,7 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
   $('bkcheck').addEventListener('click',function(){
     var p=$('bkphone').value.replace(/\D/g,'');
     if(!/^[5-9]\d{7}$/.test(p)){say('bkerr','8 оронтой утасны дугаар оруулна уу');return}
-    bkPhone=p;try{localStorage.setItem('gb_phone',p)}catch(e){}
+    hit('check');bkPhone=p;try{localStorage.setItem('gb_phone',p)}catch(e){}
     clearTimeout(bkPoll);bkUntil=Date.now()+15*60000;this.disabled=true;$('bkwait').hidden=false;say('bkerr','');bkCheck();
   });
 

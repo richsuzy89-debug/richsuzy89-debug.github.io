@@ -6,6 +6,9 @@
  *   GET  /room/:code/ws?role=phone&team=0|1&id=… багийн утас
  *   POST /room/:code/speech?id=…                 хариулах эрхтэй утасны бичлэг (WAV) → текст
  *
+ *   POST /hit/:step                              нэргүй тоолуур: сайтын нэг алхамд хүрсэн төхөөрөмж +1
+ *   GET  /stats                                  өдөр бүрийн тоо
+ *
  * Хэн түрүүлж дарсныг зөвхөн энэ сервер шийднэ. Асуулт, зөв хариулт, оноог зурагт мэднэ:
  * зөв хариулт утас руу хэзээ ч очихгүй. Дууны бичлэгийг хадгалахгүй.
  */
@@ -14,6 +17,7 @@ const MODEL = '@cf/openai/whisper-large-v3-turbo';
 const MAX_AUDIO = 400 * 1024; // 16 кГц моно WAV ≈ 12 секунд
 const MAX_TRIES = 4;          // нэг эрх дээр яриа таних дээд тоо
 const ROOM_TTL = 12 * 3600 * 1000;
+const STEPS = ['buy', 'buy_fb', 'copy', 'check', 'paid', 'game', 'game_tv', 'menu', 'try', 'try_end', 'lock', 'to_buy'];
 const STATE_KEYS = ['phase', 'n', 'teams', 'locked', 'opts', 'mode', 'note', 'scores'];
 
 export default {
@@ -29,6 +33,12 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/') return Response.json({ ok: true, service: 'buzzer' });
+    const h = url.pathname.match(/^\/hit\/([a-z_]{1,12})$/);
+    if (url.pathname === '/stats' || (h && req.method === 'POST' && STEPS.includes(h[1]))) {
+      if (h && !ok) return Response.json({ error: 'forbidden' }, { status: 403, headers: cors });
+      const r = await env.ROOMS.get(env.ROOMS.idFromName('stats')).fetch(req);
+      return new Response(r.body, { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    }
     const m = url.pathname.match(/^\/room\/([A-HJ-NP-Z2-9]{6})\/(ws|speech)$/);
     if (!m) return Response.json({ error: 'not found' }, { status: 404, headers: cors });
     if (!ok) return Response.json({ error: 'forbidden' }, { status: 403, headers: cors });
@@ -50,7 +60,18 @@ export class Room {
 
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === '/stats') return Response.json(Object.fromEntries(await this.ctx.storage.list({ prefix: 'd:' })));
+    if (url.pathname.startsWith('/hit/')) return this.hit(url.pathname.slice(5));
     return url.pathname.endsWith('/speech') ? this.speech(req, url) : this.connect(req, url);
+  }
+
+  // Өдрийг Улаанбаатарын цагаар (UTC+8) тооцно
+  async hit(step) {
+    const day = 'd:' + new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const c = (await this.ctx.storage.get(day)) || {};
+    c[step] = (c[step] || 0) + 1;
+    await this.ctx.storage.put(day, c);
+    return Response.json({ ok: true });
   }
 
   connect(req, url) {
