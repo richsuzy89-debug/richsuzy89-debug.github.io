@@ -1210,6 +1210,9 @@ const H=window.claude?.hot;
 H?.snapshot(()=>({teams:S.teams,players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
 const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
+/* buy.html-ийн «Үнэгүй туршиж үзэх»: тохиргоо, цэс алгасаад Асуулт хариултыг шууд эхлүүлнэ (./?try) */
+if(/[?&]try\b/.test(location.search)){history.replaceState(null,'',location.pathname);if(!unlocked()&&canPlay('quiz')){
+ S.players=[];for(let i=0;i<2;i++)S.players.push({...newPlayer(i),name:S.teams[i]});start();S.round=ROUNDS.findIndex(r=>r.id==='quiz');roundIntro();handoff()}}
 hit('game');if(/web0s|webos|tizen|smart-?tv|bravia|android tv|googletv/i.test(navigator.userAgent))hit('game_tv');
 }
 </script>
