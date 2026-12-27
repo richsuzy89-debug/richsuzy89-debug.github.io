@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Түрүүлж дар · Шинэ жилийн тэмцээн</title>
+<title>Шинэ жилийн тэмцээн</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -27,30 +27,73 @@ button.lnk{background:none;border:0;color:var(--mute);font:600 16px Nunito,sans-
 .mic{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:72px;background:var(--tc);box-shadow:0 0 0 calc(var(--lv,0)*46px) rgba(255,255,255,.22)}
 .os{display:grid;gap:12px;width:100%;max-width:440px}
 .os button{width:100%}
+/* Бүх тоглоомын удирдлага (v2) */
+body.v2{--tc:#ffc93c;--td:#b57a00}
+.v2 header{color:var(--pc,var(--gold))}.v2 header b{background:var(--pc,var(--gold))}
+header .r{display:flex;align-items:center;gap:8px}
+header button{padding:6px 14px;min-height:44px;font-size:16px}
+#tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 #v{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:10px 3px}
+.v2 #v::before,.v2 #v::after{content:'';margin:auto}
+.v2 h1{font-size:27px}.v2 h1.qq{font-size:22px}.v2 h1.mx{font-size:46px;color:var(--gold)}
+.v2 button.pri{background:linear-gradient(180deg,#ff7584,#e8304a);border-color:#ff97a2;color:#fff}
+.v2 .os button:active,.v2 .keys button:active{background:rgba(255,201,60,.4);border-color:var(--gold)}
+.it{display:block;text-align:left;font-size:18px;line-height:1.25}
+.it.c{text-align:center}
+.it small{display:block;font:600 14px/1.3 Nunito,sans-serif;color:var(--mute);margin-top:3px}.it em{display:block;font:700 13px Nunito,sans-serif;color:var(--gold);margin-top:3px}
+.it i{font-style:normal;background:var(--gold);color:#170f45;border-radius:7px;padding:1px 8px;margin-right:8px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:460px}
+.keys.n{grid-template-columns:repeat(3,1fr);max-width:320px}
+.keys button{padding:0;min-height:46px;font-size:21px;border-radius:11px}
+.keys.n button{min-height:58px;font-size:26px}
+.keys button[disabled]{opacity:.18}
+.bx{font:800 28px/1.2 Rubik,sans-serif;letter-spacing:.06em;color:var(--gold);min-height:34px;overflow-wrap:anywhere}
+.op{display:flex;align-items:center;gap:14px;text-align:left}
+.op>span:first-child{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#170f45}
+.big .op{font-size:28px}
+.k0{background:#ff4d5e}.k1{background:#3ddc97}.k2{background:#ffe066}.k3{background:#4cc9f0}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;width:min(92vw,62vh);height:min(92vw,62vh)}
+.pads button{border:0;font-size:40px;color:#170f45;border-radius:20px;padding:0;touch-action:none}
+.pads .k0{grid-area:1/2}.pads .k1{grid-area:2/1}.pads .k2{grid-area:2/3}.pads .k3{grid-area:3/2}
+.pads.off{opacity:.3;pointer-events:none}.pads .hit{filter:brightness(1.5);transform:scale(.94)}
+.sw{position:relative;width:min(92vw,62vh);height:min(92vw,62vh);border-radius:32px;border:3px dashed rgba(255,255,255,.35);background:rgba(255,255,255,.07);touch-action:none}
+.sw span{position:absolute;transform:translate(-50%,-50%);font:800 34px Rubik,sans-serif;color:var(--mute);pointer-events:none}
+.sw .hit{color:var(--gold);font-size:62px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px}
+.two button.on{border-color:#fff;background:var(--bc,var(--gold));color:#170f45;box-shadow:0 0 0 3px var(--gold)}
+#v input{font:700 22px Rubik,sans-serif;width:100%;max-width:440px;padding:14px;border-radius:14px;border:2px solid #fff;background:#fff;color:#170f45;text-align:center;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
-<main><header><span id="tn"></span><b id="sc" hidden></b></header><div id="v" aria-live="polite"></div></main>
+<main><header><span id="tn"></span><span class="r"><b id="sc" hidden></b><button id="mn" hidden>☰ Цэс</button></span></header><div id="v" aria-live="polite"></div></main>
 <script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),V=$('#v');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API=(window.BUZZ_API||'').replace(/\/+$/,''),Q=new URLSearchParams(location.search);
-const room=(Q.get('r')||'').toUpperCase(),team=Q.get('t')==='1'?1:0;
-document.body.dataset.team=team;
-const id=(()=>{let d=null;try{d=sessionStorage.getItem('bz_id')}catch(e){}
- if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('bz_id',d)}catch(e){}}return d})();
+const room=(Q.get('r')||'').toUpperCase(),V2=!Q.has('t');
+let team=Q.get('t')==='1'?1:0;
+if(V2)document.body.classList.add('v2');else document.body.dataset.team=team;
+/* v2: дахин уншуулсан ч ижил тоглогч хэвээр байхын тулд дугаар, нэрийг утсанд хадгална */
+const store=V2?'localStorage':'sessionStorage';
+const id=(()=>{let d=null;try{d=window[store].getItem('bz_id')}catch(e){}
+ if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');try{window[store].setItem('bz_id',d)}catch(e){}}return d})();
 let st=null,ws=null,joined=false,dead=false,tapOnly=false,wantTap=false,pressed=-1,picked=-1,shown='',retry=500;
+
+let me={name:'',kid:false,team:-1},pad=null,tvUp=true,edit=false;
+if(V2)try{me={...me,...JSON.parse(localStorage.getItem('bz_me')||'{}')};if(me.room!==room){me.team=-1;me.back=me.name;me.name=''}}catch(e){}
 
 /* ---------- Холболт ---------- */
 function connect(){
  if(dead)return;
- const w=ws=new WebSocket(API.replace(/^http/,'ws')+`/room/${room}/ws?role=phone&team=${team}&id=${id}${joined?'&ready=1':''}`);
+ const w=ws=new WebSocket(API.replace(/^http/,'ws')+`/room/${room}/ws?role=phone&team=${V2?me.team:team}&id=${id}${joined?'&ready=1':''}${V2?`&v=2&kid=${me.kid?1:0}&name=${encodeURIComponent(me.name)}`:''}`);
  w.onmessage=e=>{if(w!==ws||e.data==='pong')return;const d=JSON.parse(e.data);
-  if(d.t==='state'){retry=500;st=d;render()}
-  else{dead=true;stopRec();show('end',{gone:'<h1>Тоглоом дууссан байна</h1><p class="mute">Зурагт дээрх шинэ QR-ийг уншуулна уу.</p>',full:'<h1>Өрөө дүүрсэн байна</h1>'}[d.t]||'<h1>Холбогдож чадсангүй</h1><p class="mute">QR-ийг дахин уншуулна уу.</p>')}};
- w.onclose=()=>{if(w!==ws||dead)return;st=null;stopRec();show('off','<h1>Холбогдож байна…</h1><p class="mute">Интернэтээ шалгаарай.</p>');setTimeout(connect,retry);retry=Math.min(5000,retry*2)};
+  if(d.t==='state'){retry=500;st=d;V2?view():render()}
+  else if(d.t==='pad'){tvUp=true;pad=d;view()}
+  else if(d.t==='tv'){tvUp=d.up;view()}
+  else{dead=true;stopRec();show('end',{gone:'<h1>Тоглоом дууссан байна</h1><p class="mute">Зурагт дээрх шинэ QR-ийг уншуулна уу.</p>',full:'<h1>Өрөө дүүрсэн байна</h1>',moved:'<h1>Тоглоом өөр цонхонд нээгдсэн байна</h1><p class="mute">Энэ цонхыг хааж болно.</p>'}[d.t]||'<h1>Холбогдож чадсангүй</h1><p class="mute">QR-ийг дахин уншуулна уу.</p>')}};
+ w.onclose=()=>{if(w!==ws||dead)return;st=null;pad=null;$('#mn').hidden=true;stopRec();show('off','<h1>Холбогдож байна…</h1><p class="mute">Интернэтээ шалгаарай.</p>');setTimeout(connect,retry);retry=Math.min(5000,retry*2)};
 }
 const send=o=>{if(!ws||ws.readyState!==1||!st)return false;ws.send(JSON.stringify({...o,n:st.n}));return true};
 setInterval(()=>{if(ws&&ws.readyState===1)ws.send('ping')},25000);
@@ -128,12 +171,90 @@ function render(){
     V.querySelector('.os').onclick=e=>{const b=e.target.closest('button');if(!b||picked>=0||!send({t:'pick',i:+b.dataset.i}))return;picked=+b.dataset.i;b.classList.add('pri')};
   }else talk(st.note);
  }else if(st.phase==='answer')show('oth'+st.n,st.win.team===team?'<h1>Танай баг хариулж байна!</h1><p class="mute">Түрүүлж дарсан хүн хариулна.</p>':'<button class="bz" disabled>ДАР!</button><p>Нөгөө баг түрүүллээ</p>');
- else if(st.phase==='lobby')show('lobby','<h1>Бэлэн боллоо!</h1><p class="mute">Зурагт руугаа хараарай. Асуулт гармагц энд том товч гарна.</p>');
+ else if(st.phase==='lobby'){if(show('lobby'+(pad&&pad.ho),`<h1>Бэлэн боллоо!</h1><p class="mute">Зурагт руугаа хараарай. Асуулт гармагц энд том товч гарна.</p>${pad&&pad.ho?'<button class="pri" id="bgo">Эхлэх</button><p class="mute">Хоёр баг бэлэн болмогц эхлүүлээрэй.</p>':''}`)&&$('#bgo'))$('#bgo').onclick=()=>act('bzgo')}
  else show('wait'+st.n+st.note,`<h1>${esc(st.note||'Зурагт руугаа хараарай')}</h1>`);
+}
+
+/* ---------- Бүх тоглоомын удирдлага: зурагтын илгээсэн дэлгэцийг зурна ---------- */
+const ARW=['▲','◀','▶','▼'];
+const tx=o=>{if(!ws||ws.readyState!==1)return false;ws.send(JSON.stringify(o));return true};
+const act=(a,v)=>{if(pad&&tx({t:'act',n:pad.n,a,v})&&navigator.vibrate)navigator.vibrate(25)};
+$('#mn').onclick=()=>act('menu');
+function view(){
+ if(dead||!st)return;
+ const buzz=pad&&pad.k==='buzz';
+ if(!buzz&&joined){joined=false;stopRec();closeMic();tx({t:'ready',v:false})}
+ if(!tvUp||!pad){show('tv'+tvUp,tvUp?'<h1>Холбогдож байна…</h1>':'<h1>Зурагтыг хүлээж байна…</h1><p class="mute">Зурагт дээрээ тоглоомоо нээлттэй байлгаарай.</p>');$('#mn').hidden=true;return}
+ $('#mn').hidden=!pad.mn;
+ if(buzz){team=pad.team;document.body.dataset.team=team;document.body.classList.remove('v2');render();return}
+ delete document.body.dataset.team;document.body.classList.add('v2');
+ document.body.style.setProperty('--pc',pad.co||'#ffc93c');
+ $('#tn').textContent=pad.nm||'';$('#sc').hidden=pad.sc==null;$('#sc').textContent=pad.sc;
+ if(pad.k==='enter'||edit){enter();return}
+ (DRAW[pad.k]||DRAW.wait)(pad);
+ const x=$('.bx');if(x)x.textContent=pad.x;
+}
+const hd=(p,c='')=>`<h1 class="${c}">${esc(p.h||'')}</h1>${p.p?`<p class="mute">${esc(p.p)}</p>`:''}`;
+/* Нэг дэлгэц дээр хоёр удаа дарахаас сэргийлж, дарсан товчийг түгжинэ. Үсэг бичихэд түгжихгүй */
+const once=()=>V.querySelectorAll('.os button').forEach(b=>b.disabled=true);
+const DRAW={
+ wait(p){if(show('w'+p.h+p.p+p.ed,hd(p)+(p.ed?'<button class="lnk" id="ed">Нэр, тохиргоогоо өөрчлөх</button>':''))&&p.ed)$('#ed').onclick=()=>{edit=true;view()}},
+ btns(p){
+  const it=(b,i)=>{const c=(b.m?'pri ':'')+'it'+(b.s||b.p?'':' c');return b.u?`<button class="${c}" data-u>${esc(b.l)}</button>`:`<button class="${c}" data-i="${i}">${b.p?`<i>${esc(b.p)}</i>`:''}${esc(b.l)}${b.s?`<small>${esc(b.s)}</small>`:''}${b.c?`<em>${esc(b.c)}</em>`:''}</button>`};
+  const keys=p.b.map((b,i)=>[b,i]).filter(([b])=>b.g),rest=p.b.map((b,i)=>b.g?'':it(b,i)).join('');
+  const num=keys.length&&keys[0][0].g==='n';
+  if(!show('b'+p.n,hd(p,keys.length&&!num?'qq':'')+(keys.length&&!num?'<div class="bx"></div>':'')
+   +(keys.length?`<div class="keys${num?' n':''}">${keys.map(([b,i])=>`<button data-i="${i}"${b.d?' disabled':''}${b.m?' class="pri"':''}>${esc(b.l)}</button>`).join('')}</div>`:'')+`<div class="os">${rest}</div>`))return;
+  V.scrollTop=0;
+  V.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{act('b',+b.dataset.i);if(b.closest('.os')&&!keys.length)hold(b)});
+  V.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>open('buy.html#pay','_blank'));
+ },
+ opts(p){if(show('o'+p.n,hd(p,p.big?'mx':'qq')+`<div class="os${p.big?' big':''}">${p.o.map((o,i)=>`<button class="op" data-i="${i}"><span class="k${i}">${ARW[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`))
+  V.querySelectorAll('.op').forEach(b=>b.onclick=()=>{act('o',+b.dataset.i);hold(b)})},
+ mem(p){if(show('m'+p.n,hd(p)+`<div class="pads${p.on?'':' off'}">${ARW.map((a,i)=>`<button class="k${i}">${a}</button>`).join('')}</div>`))
+  V.querySelectorAll('.pads button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();act('m',i);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),160)}))},
+ go(p){if(show('g'+p.n,hd(p)+`<button class="bz">${esc(p.l)}</button>`))$('.bz').onclick=()=>act('go')},
+ swipe(p){
+  if(show('s'+p.d,`<h1></h1><div class="sw"></div><p class="mute">Хуруугаараа шудар эсвэл сум дээр дар</p>`)){
+   const w=$('.sw'),step=8/p.d,at=[];
+   for(let d=0;d<8;d+=step){const a=d*Math.PI/4,s=document.createElement('span');s.textContent=['→','↗','↑','↖','←','↙','↓','↘'][d];s.style.left=50+38*Math.sign(Math.round(Math.cos(a)*9))+'%';s.style.top=50-38*Math.sign(Math.round(Math.sin(a)*9))+'%';w.appendChild(s);at[d]=s}
+   let from=null;
+   const hit=(dx,dy)=>{from=null;let a=Math.atan2(-dy,dx)*180/Math.PI;if(a<0)a+=360;const n=8/step,d=Math.round(a/(360/n))%n*step;act('s',d);at[d].classList.add('hit');setTimeout(()=>at[d].classList.remove('hit'),260)};
+   w.addEventListener('pointerdown',e=>{e.preventDefault();try{w.setPointerCapture(e.pointerId)}catch(_){}from=[e.clientX,e.clientY]});
+   w.addEventListener('pointermove',e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];if(Math.hypot(x,y)>45)hit(x,y)});
+   w.addEventListener('pointerup',e=>{if(!from)return;const b=w.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;if(Math.hypot(x,y)>b.width*.2)hit(x,y);else from=null});
+   w.addEventListener('pointercancel',()=>{from=null})}
+  V.querySelector('h1').textContent=p.h},
+ /* Хугацааг утас өөрөө хэмжинэ */
+ time(p){if(!show('t'+p.n,hd(p)+'<button class="bz">Эхлэх</button><p id="tp"></p>'))return;
+  const b=$('.bz');let t0=0,iv=0,end=false;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(end)return;const now=performance.now();
+   if(!t0){t0=now;act('go',0);b.textContent='0.0';iv=setInterval(()=>{const t=(performance.now()-t0)/1000;if(!b.isConnected)return clearInterval(iv);if(t<p.hide)b.textContent=t.toFixed(1);else{b.textContent='ЗОГС!';clearInterval(iv)}},50);$('#tp').textContent=p.h+' болсон гэж бодоод дар!'}
+   else if(now-t0>400){end=true;clearInterval(iv);act('stop',Math.round(now-t0));b.disabled=true}})}
+};
+/* Илгээсэн даралтад зурагт хариулахгүй бол (холболт тасарсан г.м.) товчийг буцааж нээнэ */
+function hold(b){b.classList.add('pri');once();const k=shown;setTimeout(()=>{if(shown===k){V.querySelectorAll('.os button').forEach(x=>x.disabled=false);b.classList.remove('pri')}},1500)}
+function enter(){
+ const T=pad.k==='enter'?pad.mode==='team':me.team>=0&&!!me.tm,names=me.teams||[];
+ if(pad.k==='enter'){me.tm=pad.mode==='team';me.teams=pad.teams}
+ const tn=pad.teams||names;
+ if(!show('e'+T+tn,`<h1>Нэрээ бичээрэй</h1><input id="nm" maxlength="14" autocomplete="off" placeholder="Нэр" value="${esc(me.name||me.back||'')}">
+  ${T?`<p>Аль багт орох вэ?</p><div class="two">${[0,1].map(i=>`<button data-t="${i}" style="--bc:${['#ff4d5e','#4cc9f0'][i]}">${esc(tn[i])}</button>`).join('')}</div>`
+   :`<div class="two"><button data-k="0">Том хүн</button><button data-k="1">Хүүхэд</button></div><p class="mute" style="font-size:15px">Хүүхдэд асуулт хялбар, хугацаа урт.</p>`}
+  <button class="pri" id="ok">Орох</button><p id="em" style="color:var(--gold);min-height:1.5em"></p>`))return;
+ let t=me.team,k=me.kid;
+ const mark=()=>V.querySelectorAll('.two button').forEach(b=>b.classList.toggle('on',T?+b.dataset.t===t:(b.dataset.k==='1')===k));mark();
+ V.querySelector('.two').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(T)t=+b.dataset.t;else k=b.dataset.k==='1';mark()};
+ $('#ok').onclick=()=>{const n=$('#nm').value.trim();
+  if(!n){$('#em').textContent='Нэрээ бичнэ үү';return}if(T&&t<0){$('#em').textContent='Багаа сонгоно уу';return}
+  const next={...me,name:n,kid:k,team:T?t:-1,room,back:''};
+  if(!tx({t:'me',name:n,kid:k,team:next.team}))return;
+  me=next;edit=false;wake();try{localStorage.setItem('bz_me',JSON.stringify(me))}catch(e){}
+  $('#nm').blur();shown='';if(pad.k!=='enter')view();else show('ent','<h1>Холбогдож байна…</h1>')};
 }
 let lock=null;
 async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined)wake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(joined||V2))wake()});
 if(!API||!/^[A-HJ-NP-Z2-9]{6}$/.test(room)){dead=true;show('bad','<h1>Зурагт дээрх QR-ийг уншуулна уу</h1>')}
 else{show('off','<h1>Холбогдож байна…</h1>');connect()}
 }
