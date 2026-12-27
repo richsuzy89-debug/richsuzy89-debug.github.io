@@ -24,7 +24,6 @@ button.lnk{background:none;border:0;color:var(--mute);font:600 16px Nunito,sans-
 .bz{width:min(82vw,56vh);height:min(82vw,56vh);border-radius:50%;border:8px solid #fff;background:radial-gradient(circle at 50% 32%,var(--tc),var(--td));color:#fff;font:800 min(17vw,76px)/1 Rubik,sans-serif;box-shadow:0 14px 0 var(--td),0 0 60px var(--tc);touch-action:none}
 .bz:active,.bz.dn{transform:translateY(10px);box-shadow:0 4px 0 var(--td),0 0 90px var(--tc)}
 .bz[disabled]{filter:grayscale(.75) brightness(.55);box-shadow:none}
-.mic{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:72px;background:var(--tc);box-shadow:0 0 0 calc(var(--lv,0)*46px) rgba(255,255,255,.22)}
 .os{display:grid;gap:12px;width:100%;max-width:440px}
 .os button{width:100%}
 /* Бүх тоглоомын удирдлага (v2) */
@@ -61,6 +60,7 @@ header button{padding:6px 14px;min-height:44px;font-size:16px}
 .sw .hit{color:var(--gold);font-size:62px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px}
 .two button.on{border-color:#fff;background:var(--bc,var(--gold));color:#170f45;box-shadow:0 0 0 3px var(--gold)}
+.three{grid-template-columns:repeat(3,1fr);gap:8px}.three button{padding:12px 4px;font-size:17px;line-height:1.2}.three small{display:block;font:700 14px Nunito,sans-serif;margin-top:4px;opacity:.85}
 #v input{font:700 22px Rubik,sans-serif;width:100%;max-width:440px;padding:14px;border-radius:14px;border:2px solid #fff;background:#fff;color:#170f45;text-align:center;user-select:text;-webkit-user-select:text}
 </style>
 </head>
@@ -79,73 +79,25 @@ if(V2)document.body.classList.add('v2');else document.body.dataset.team=team;
 const store=V2?'localStorage':'sessionStorage';
 const id=(()=>{let d=null;try{d=window[store].getItem('bz_id')}catch(e){}
  if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');try{window[store].setItem('bz_id',d)}catch(e){}}return d})();
-let st=null,ws=null,joined=false,dead=false,tapOnly=false,wantTap=false,pressed=-1,picked=-1,shown='',retry=500;
+let st=null,ws=null,joined=false,dead=false,pressed=-1,picked=-1,shown='',retry=500;
 
-let me={name:'',kid:false,team:-1},pad=null,tvUp=true,edit=false;
-if(V2)try{me={...me,...JSON.parse(localStorage.getItem('bz_me')||'{}')};if(me.room!==room){me.team=-1;me.back=me.name;me.name=''}}catch(e){}
+const LV=[['k','Хүүхэд','6–11 нас'],['t','Өсвөр нас','12–17 нас'],['a','Том хүн','18+ нас']];
+let me={name:'',lv:'a',team:-1},pad=null,tvUp=true,edit=false;
+if(V2)try{me={...me,...JSON.parse(localStorage.getItem('bz_me')||'{}')};if(me.kid&&me.lv==='a')me.lv='k';delete me.kid;if(me.room!==room){me.team=-1;me.back=me.name;me.name=''}}catch(e){}
 
 /* ---------- Холболт ---------- */
 function connect(){
  if(dead)return;
- const w=ws=new WebSocket(API.replace(/^http/,'ws')+`/room/${room}/ws?role=phone&team=${V2?me.team:team}&id=${id}${joined?'&ready=1':''}${V2?`&v=2&kid=${me.kid?1:0}&name=${encodeURIComponent(me.name)}`:''}`);
+ const w=ws=new WebSocket(API.replace(/^http/,'ws')+`/room/${room}/ws?role=phone&team=${V2?me.team:team}&id=${id}${joined?'&ready=1':''}${V2?`&v=2&lv=${me.lv}&name=${encodeURIComponent(me.name)}`:''}`);
  w.onmessage=e=>{if(w!==ws||e.data==='pong')return;const d=JSON.parse(e.data);
   if(d.t==='state'){retry=500;st=d;V2?view():render()}
   else if(d.t==='pad'){tvUp=true;pad=d;view()}
   else if(d.t==='tv'){tvUp=d.up;view()}
-  else{dead=true;stopRec();show('end',{gone:'<h1>Тоглоом дууссан байна</h1><p class="mute">Зурагт дээрх шинэ QR-ийг уншуулна уу.</p>',full:'<h1>Өрөө дүүрсэн байна</h1>',moved:'<h1>Тоглоом өөр цонхонд нээгдсэн байна</h1><p class="mute">Энэ цонхыг хааж болно.</p>'}[d.t]||'<h1>Холбогдож чадсангүй</h1><p class="mute">QR-ийг дахин уншуулна уу.</p>')}};
- w.onclose=()=>{if(w!==ws||dead)return;st=null;pad=null;$('#mn').hidden=true;stopRec();show('off','<h1>Холбогдож байна…</h1><p class="mute">Интернэтээ шалгаарай.</p>');setTimeout(connect,retry);retry=Math.min(5000,retry*2)};
+  else{dead=true;show('end',{gone:'<h1>Тоглоом дууссан байна</h1><p class="mute">Зурагт дээрх шинэ QR-ийг уншуулна уу.</p>',full:'<h1>Өрөө дүүрсэн байна</h1>',moved:'<h1>Тоглоом өөр цонхонд нээгдсэн байна</h1><p class="mute">Энэ цонхыг хааж болно.</p>'}[d.t]||'<h1>Холбогдож чадсангүй</h1><p class="mute">QR-ийг дахин уншуулна уу.</p>')}};
+ w.onclose=()=>{if(w!==ws||dead)return;st=null;pad=null;$('#mn').hidden=true;show('off','<h1>Холбогдож байна…</h1><p class="mute">Интернэтээ шалгаарай.</p>');setTimeout(connect,retry);retry=Math.min(5000,retry*2)};
 }
 const send=o=>{if(!ws||ws.readyState!==1||!st)return false;ws.send(JSON.stringify({...o,n:st.n}));return true};
 setInterval(()=>{if(ws&&ws.readyState===1)ws.send('ping')},25000);
-
-/* ---------- Микрофон: 16 кГц моно WAV ---------- */
-let ac=null,stream=null,rec=null;
-async function openMic(){
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');
- closeMic();
- ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
- stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
- const src=ac.createMediaStreamSource(stream),p=ac.createScriptProcessor(4096,1,1),mute=ac.createGain();mute.gain.value=0;
- p.onaudioprocess=e=>{if(rec)rec.push(e.inputBuffer.getChannelData(0))};
- src.connect(p);p.connect(mute);mute.connect(ac.destination);
-}
-function closeMic(){try{stream&&stream.getTracks().forEach(t=>t.stop());ac&&ac.close()}catch(e){}stream=ac=null}
-const micLive=()=>!!stream&&stream.getAudioTracks().some(t=>t.readyState==='live');
-function stopRec(){rec=null}
-async function record(){
- const n=st.n;
- try{if(!micLive())await openMic();if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,800))]);if(ac.state!=='running')throw new Error('audio off')}
- catch(e){tapOnly=true;render();return}
- if(!mine()||st.n!==n)return;
- const rate=ac.sampleRate,parts=[];let len=0,floor=1,peak=0,voiced=0,quiet=0,hit=false;
- const fin=ok=>{rec=null;ok?upload(parts,len,rate,n):again()};
- rec={push(b){
-  let sum=0;for(let i=0;i<b.length;i++)sum+=b[i]*b[i];
-  const rms=Math.sqrt(sum/b.length),dt=b.length/rate,t=(len+=b.length)/rate;
-  parts.push(new Float32Array(b));floor=Math.min(floor,Math.max(rms,.002));peak=Math.max(peak,rms);
-  const m=$('.mic');if(m)m.style.setProperty('--lv',Math.min(1,rms*8).toFixed(2));
-  if(rms>Math.max(.012,floor*2.5)){voiced+=dt;quiet=0;if(voiced>.15)hit=true}else quiet+=dt;
-  if(hit&&quiet>1)fin(true);else if(t>6)fin(hit||peak>.02);
- }};
-}
-function wav(parts,len,rate){
- const all=new Float32Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
- const k=rate/16000,N=Math.floor(len/k),dv=new DataView(new ArrayBuffer(44+N*2)),s=(p,t)=>[...t].forEach((c,i)=>dv.setUint8(p+i,c.charCodeAt(0)));
- s(0,'RIFF');dv.setUint32(4,36+N*2,true);s(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);s(36,'data');dv.setUint32(40,N*2,true);
- for(let i=0;i<N;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.min(len,Math.floor((i+1)*k)));let v=0;for(let j=a;j<b;j++)v+=all[j];dv.setInt16(44+i*2,Math.max(-1,Math.min(1,v/(b-a)))*32767,true)}
- return new Blob([dv],{type:'audio/wav'});
-}
-async function upload(parts,len,rate,n){
- show('send','<div class="mic">⏳</div><h1>Хариултыг таньж байна…</h1>');
- try{const r=await fetch(`${API}/room/${room}/speech?id=${id}`,{method:'POST',headers:{'Content-Type':'audio/wav'},body:wav(parts,len,rate)});if(!r.ok)throw new Error(r.status)}
- catch(e){if(mine()&&st.n===n){wantTap=true;render()}}
-}
-/* Дуу огт сонсогдоогүй: сервер рүү илгээхгүй, шууд дахин сонсоно */
-function again(){if(!mine())return;shown='';talk('Дуу сонсогдсонгүй. Чанга хэлээрэй!')}
-function talk(note){
- if(show('talk'+st.n+note,`<div class="mic">🎤</div><h1>Хариултаа хэл!</h1>${note?`<p>${esc(note)}</p>`:''}<button class="lnk" id="tap">Хэлж чадахгүй байна, дарж хариулна</button>`)){
-  $('#tap').onclick=()=>{wantTap=true;stopRec();render()};record()}
-}
 
 /* ---------- Дэлгэц ---------- */
 const mine=()=>!!st&&st.phase==='answer'&&!!st.win&&st.win.id===id;
@@ -155,10 +107,10 @@ function render(){
  $('#tn').textContent=st.teams[team]||(team?'Цэнхэр баг':'Улаан баг');
  $('#sc').hidden=!joined;$('#sc').textContent=st.scores[team]||0;
  if(!joined){
-  if(show('join',`<h1>Та «${esc($('#tn').textContent)}»-т орлоо</h1><p class="mute">Асуулт зурагт дээр гарна. Түрүүлж дараад хариултаа энэ утас руу хэлнэ. Тиймээс микрофоныг зөвшөөрнө үү.</p><button class="pri" id="go">Бэлэн!</button><p class="mute" style="font-size:14px">Хариултын бичлэгийг зөвхөн таньж уншихад ашиглана, хадгалахгүй.</p>`))
-   $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;b.textContent='Микрофон…';wake();try{await openMic()}catch(e){tapOnly=true}joined=true;send({t:'ready'});shown='';render()};
+  if(show('join',`<h1>Та «${esc($('#tn').textContent)}»-т орлоо</h1><p class="mute">Асуулт зурагт дээр гарна. Түрүүлж дараад хариултаа энэ утсан дээрээ сонгоно.</p><button class="pri" id="go">Бэлэн!</button>`))
+   $('#go').onclick=()=>{wake();joined=true;send({t:'ready'});render()};
   return}
- if(!mine()){stopRec();wantTap=false;picked=-1}
+ if(!mine())picked=-1;
  if(st.phase==='open'){
   const lock=st.locked.includes(team);
   if(lock)show('lock'+st.n,'<button class="bz" disabled>✕</button><p>Нөгөө баг хариулах боломжтой</p>');
@@ -166,12 +118,10 @@ function render(){
    const b=$('.bz'),hit=e=>{e.preventDefault();if(!st||pressed===st.n||!send({t:'buzz'}))return;pressed=st.n;b.classList.add('dn');navigator.vibrate&&navigator.vibrate(40)};
    b.addEventListener('pointerdown',hit);b.addEventListener('click',hit)}
  }else if(mine()){
-  if(tapOnly||wantTap||st.mode==='tap'){stopRec();
-   if(show('tap'+st.n,`<h1>Хариултаа дар</h1>${st.note?`<p>${esc(st.note)}</p>`:''}<div class="os">${st.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`))
-    V.querySelector('.os').onclick=e=>{const b=e.target.closest('button');if(!b||picked>=0||!send({t:'pick',i:+b.dataset.i}))return;picked=+b.dataset.i;b.classList.add('pri')};
-  }else talk(st.note);
+  if(show('tap'+st.n,`<h1>Хариултаа сонго!</h1><div class="os">${st.opts.map((o,i)=>o?`<button data-i="${i}">${esc(o)}</button>`:'').join('')}</div>`))
+   V.querySelector('.os').onclick=e=>{const b=e.target.closest('button');if(!b||picked>=0||!send({t:'pick',i:+b.dataset.i}))return;picked=+b.dataset.i;b.classList.add('pri')};
  }else if(st.phase==='answer')show('oth'+st.n,st.win.team===team?'<h1>Танай баг хариулж байна!</h1><p class="mute">Түрүүлж дарсан хүн хариулна.</p>':'<button class="bz" disabled>ДАР!</button><p>Нөгөө баг түрүүллээ</p>');
- else if(st.phase==='lobby'){if(show('lobby'+(pad&&pad.ho),`<h1>Бэлэн боллоо!</h1><p class="mute">Зурагт руугаа хараарай. Асуулт гармагц энд том товч гарна.</p>${pad&&pad.ho?'<button class="pri" id="bgo">Эхлэх</button><p class="mute">Хоёр баг бэлэн болмогц эхлүүлээрэй.</p>':''}`)&&$('#bgo'))$('#bgo').onclick=()=>act('bzgo')}
+ else if(st.phase==='lobby')show('lobby','<h1>Бэлэн үү?</h1><p class="mute">Зурагт руугаа хараарай. Асуулт гармагц энд том товч гарна.</p>');
  else show('wait'+st.n+st.note,`<h1>${esc(st.note||'Зурагт руугаа хараарай')}</h1>`);
 }
 
@@ -182,8 +132,8 @@ const act=(a,v)=>{if(pad&&tx({t:'act',n:pad.n,a,v})&&navigator.vibrate)navigator
 $('#mn').onclick=()=>act('menu');
 function view(){
  if(dead||!st)return;
- const buzz=pad&&pad.k==='buzz';
- if(!buzz&&joined){joined=false;stopRec();closeMic();tx({t:'ready',v:false})}
+ const buzz=!!pad&&pad.k==='buzz';
+ if(buzz!==joined&&(buzz||V2)){joined=!!buzz;tx({t:'ready',v:joined})}
  if(!tvUp||!pad){show('tv'+tvUp,tvUp?'<h1>Холбогдож байна…</h1>':'<h1>Зурагтыг хүлээж байна…</h1><p class="mute">Зурагт дээрээ тоглоомоо нээлттэй байлгаарай.</p>');$('#mn').hidden=true;return}
  $('#mn').hidden=!pad.mn;
  if(buzz){team=pad.team;document.body.dataset.team=team;document.body.classList.remove('v2');render();return}
@@ -209,7 +159,7 @@ const DRAW={
   V.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{act('b',+b.dataset.i);if(b.closest('.os')&&!keys.length)hold(b)});
   V.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>open('buy.html#pay','_blank'));
  },
- opts(p){if(show('o'+p.n,hd(p,p.big?'mx':'qq')+`<div class="os${p.big?' big':''}">${p.o.map((o,i)=>`<button class="op" data-i="${i}"><span class="k${i}">${ARW[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`))
+ opts(p){if(show('o'+p.n,hd(p,p.hs?'':p.big?'mx':'qq')+`<div class="os${p.big?' big':''}">${p.o.map((o,i)=>`<button class="op" data-i="${i}"><span class="k${i}">${ARW[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`))
   V.querySelectorAll('.op').forEach(b=>b.onclick=()=>{act('o',+b.dataset.i);hold(b)})},
  mem(p){if(show('m'+p.n,hd(p)+`<div class="pads${p.on?'':' off'}">${ARW.map((a,i)=>`<button class="k${i}">${a}</button>`).join('')}</div>`))
   V.querySelectorAll('.pads button').forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();act('m',i);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),160)}))},
@@ -240,15 +190,15 @@ function enter(){
  const tn=pad.teams||names;
  if(!show('e'+T+tn,`<h1>Нэрээ бичээрэй</h1><input id="nm" maxlength="14" autocomplete="off" placeholder="Нэр" value="${esc(me.name||me.back||'')}">
   ${T?`<p>Аль багт орох вэ?</p><div class="two">${[0,1].map(i=>`<button data-t="${i}" style="--bc:${['#ff4d5e','#4cc9f0'][i]}">${esc(tn[i])}</button>`).join('')}</div>`
-   :`<div class="two"><button data-k="0">Том хүн</button><button data-k="1">Хүүхэд</button></div><p class="mute" style="font-size:15px">Хүүхдэд асуулт хялбар, хугацаа урт.</p>`}
+   :`<div class="two three">${LV.map(([k,n,a])=>`<button data-k="${k}">${n}<small>${a}</small></button>`).join('')}</div><p class="mute" style="font-size:15px">Асуултын хүндрэл, хугацаа насанд таарна.</p>`}
   <button class="pri" id="ok">Орох</button><p id="em" style="color:var(--gold);min-height:1.5em"></p>`))return;
- let t=me.team,k=me.kid;
- const mark=()=>V.querySelectorAll('.two button').forEach(b=>b.classList.toggle('on',T?+b.dataset.t===t:(b.dataset.k==='1')===k));mark();
- V.querySelector('.two').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(T)t=+b.dataset.t;else k=b.dataset.k==='1';mark()};
+ let t=me.team,k=me.lv;
+ const mark=()=>V.querySelectorAll('.two button').forEach(b=>b.classList.toggle('on',T?+b.dataset.t===t:b.dataset.k===k));mark();
+ V.querySelector('.two').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(T)t=+b.dataset.t;else k=b.dataset.k;mark()};
  $('#ok').onclick=()=>{const n=$('#nm').value.trim();
   if(!n){$('#em').textContent='Нэрээ бичнэ үү';return}if(T&&t<0){$('#em').textContent='Багаа сонгоно уу';return}
-  const next={...me,name:n,kid:k,team:T?t:-1,room,back:''};
-  if(!tx({t:'me',name:n,kid:k,team:next.team}))return;
+  const next={...me,name:n,lv:k,team:T?t:-1,room,back:''};
+  if(!tx({t:'me',name:n,lv:k,team:next.team}))return;
   me=next;edit=false;wake();try{localStorage.setItem('bz_me',JSON.stringify(me))}catch(e){}
   $('#nm').blur();shown='';if(pad.k!=='enter')view();else show('ent','<h1>Холбогдож байна…</h1>')};
 }
