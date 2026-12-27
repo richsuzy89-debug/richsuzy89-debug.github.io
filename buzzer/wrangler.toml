@@ -7,9 +7,6 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGIN = "https://richsuzy89-debug.github.io"
 
-[ai]
-binding = "AI"
-
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "Room"

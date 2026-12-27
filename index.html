@@ -165,6 +165,15 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .bo .opt{justify-content:center;text-align:center;cursor:default;font-size:1.5em;min-height:11vh}
 .bs{position:fixed;top:70vh;left:4vw;right:4vw;height:20vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
 .bs .on{--tc:var(--gold);display:flex;align-items:center;gap:.6em;font:800 clamp(26px,3.4vw,72px)/1.1 Rubik,sans-serif;padding:.25em .8em;border-radius:.5em;background:var(--tc);color:#170f45;animation:pop .3s backwards}
+/* Санах ой */
+.mst{display:flex;flex-wrap:wrap;gap:1.4vh 1.6vw;justify-content:center;align-items:center;width:min(76vw,1300px);min-height:16vh;margin:2vh 0}
+.mp{font-size:11vh;line-height:1.15;animation:pop .3s backwards}.mp.sm{font-size:8vh}.mp.xl{font-size:30vh}
+.mdia{width:min(56vw,900px)}.mdia .opt{justify-content:center}.mdia .mo{font-size:1.8em;line-height:1.1}
+.pads .pad{padding:0}.pads#ms{margin-top:4vh}
+.mshell{position:relative;width:52vh;height:52vh;margin:7vh 0 5vh}
+.mbox{position:absolute;transform:translate(-50%,-50%);width:16vh;height:16vh;font-size:9vh;line-height:1;padding:0;display:grid;place-items:center;border-radius:2vh}
+.mbox.ok{background:var(--grn);border-color:#fff}
+.mar{position:absolute;transform:translate(-50%,-50%);width:5vh;height:5vh;border-radius:1.2vh;display:grid;place-items:center;font:800 2.6vh Rubik,sans-serif;color:#170f45}
 /* Утасны удирдлага */
 .md{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;width:min(80vw,1300px);margin:4vh 0 3vh}
 .md button{display:flex;flex-direction:column;align-items:center;gap:1vh;padding:3vh 2vw}
@@ -455,13 +464,88 @@ const EA=[
 ['Their / There / They’re: "___ house is big."','Their','There','They’re','Theirs']
 ];
 
+/* Өсвөр нас (12–17) */
+const QT=[
+['Далайн түвшнээс дээш хамгийн өндөр оргил аль вэ?','Эверест','Килиманжаро','Монблан','Эльбрус'],
+['Японы нийслэл аль вэ?','Токио','Осака','Киото','Нагоя'],
+['АНУ-ын нийслэл аль вэ?','Вашингтон','Нью-Йорк','Лос-Анжелес','Чикаго'],
+['Дэлхийн хамгийн том арал аль вэ?','Гренланд','Мадагаскар','Исланд','Шри-Ланка'],
+['Дэлхийн хамгийн том халуун цөл аль вэ?','Сахар','Говь','Калахари','Атакама'],
+['Ургамал фотосинтез хийхдээ аль хийг шингээдэг вэ?','Нүүрсхүчлийн хий','Азот','Гели','Устөрөгч'],
+['NaCl гэж юуны томьёо вэ?','Хоолны давс','Элсэн чихэр','Ус','Шохой'],
+['144-ийн квадрат язгуур хэд вэ?','12','14','11','16'],
+['2-ын 5 зэрэг хэд вэ?','32','10','25','64'],
+['200-ийн 15% хэд вэ?','30','15','20','35'],
+['Дөрвөн өнцөгтийн дотоод өнцгүүдийн нийлбэр хэд вэ?','360°','180°','270°','540°'],
+['Хамгийн бага анхны тоо аль вэ?','2','1','3','0'],
+['Нарны аймгийн хамгийн жижиг гариг аль вэ?','Буд','Ангараг','Сугар','Дэлхий'],
+['"Улаан гариг" гэж аль гаригийг хэлдэг вэ?','Ангараг','Сугар','Буд','Санчир'],
+['ДНХ ямар хэлбэртэй вэ?','Давхар мушгиа','Бөмбөлөг','Шоо','Цагираг'],
+['Цусны аль эс хүчилтөрөгч зөөдөг вэ?','Улаан эс','Цагаан эс','Ялтас эс','Мэдрэлийн эс'],
+['Хүчийг ямар нэгжээр хэмждэг вэ?','Ньютон','Ватт','Вольт','Герц'],
+['Цахилгаан хүчдэлийг ямар нэгжээр хэмждэг вэ?','Вольт','Ампер','Ньютон','Литр'],
+['Агаарт дуу секундэд ойролцоогоор хэдэн метр явдаг вэ?','340','34','3 400','1 000'],
+['Пифагорын теорем ямар дүрсэд хамаарах вэ?','Тэгш өнцөгт гурвалжин','Тойрог','Ромб','Трапец'],
+['Чингис хааны багын нэр хэн бэ?','Тэмүжин','Жамуха','Хасар','Бэлгүтэй'],
+['Хубилай хаан Чингис хааны хэн нь вэ?','Ач хүү','Хүү','Дүү','Ах'],
+['Монголын анхны олон намын сонгууль хэдэн онд болсон бэ?','1990','1980','2000','1961'],
+['Газар нутгаараа Монголын хамгийн том аймаг аль вэ?','Өмнөговь','Дорноговь','Говь-Алтай','Ховд'],
+['Монгол Улс хэдэн улстай хиллэдэг вэ?','2','1','3','4'],
+['"Миний нутаг" шүлгийг хэн бичсэн бэ?','Д.Нацагдорж','Ч.Лодойдамба','Б.Явуухулан','С.Эрдэнэ'],
+['12 жилд луу жилийн дараа аль жил ордог вэ?','Могой','Морь','Туулай','Хонь'],
+['Хөлбөмбөгийн нэг баг талбайд хэдэн тоглогчтой гардаг вэ?','11','10','9','12'],
+['Олимпын бэлгэ тэмдэгт хэдэн цагираг байдаг вэ?','5','4','6','7'],
+['2022 оны хөлбөмбөгийн дэлхийн аварга аль улс вэ?','Аргентин','Франц','Бразил','Хорват'],
+['2022 оны хөлбөмбөгийн ДАШТ аль улсад болсон бэ?','Катар','Орос','Бразил','Герман'],
+['Minecraft-ын Creeper юу хийдэг вэ?','Ойртоод дэлбэрдэг','Нум харвадаг','Худалдаа хийдэг','Нисдэг'],
+['"Гарри Поттер"-ыг хэн бичсэн бэ?','Ж.К.Роулинг','Ж.Р.Р.Толкин','Р.Дал','А.Линдгрен'],
+['Гарри Поттерын сурдаг сургуулийг юу гэдэг вэ?','Хогвартс','Нарни','Мордор','Азкабан'],
+['Android системийг аль компани хөгжүүлдэг вэ?','Google','Apple','Microsoft','Nintendo'],
+['Компьютерийн "тархи" гэгддэг хэсэг аль вэ?','Процессор','Дэлгэц','Хулгана','Чанга яригч'],
+['1 ГБ нь ойролцоогоор хэдэн МБ вэ?','1000','100','10','1 сая'],
+['"Титаник" хөлөг хэдэн онд живсэн бэ?','1912','1898','1931','1945'],
+['Гизагийн пирамидуудыг юунд зориулж барьсан бэ?','Фараоны булш','Зах','Цайз','Сургууль'],
+['Спортын аль төрөлд "ippon" гэдэг үнэлгээ өгдөг вэ?','Жүдо','Теннис','Бокс','Сагсан бөмбөг']
+];
+const ET=[
+['"Breakfast" гэж юу вэ?','Өглөөний цай','Оройн хоол','Амралт','Завсарлага'],
+['"Library" гэж юу вэ?','Номын сан','Номын дэлгүүр','Лаборатори','Сургууль'],
+['"Dangerous" гэж юу гэсэн үг вэ?','Аюултай','Хөгжилтэй','Хямдхан','Удаан'],
+['"Environment" гэж юу вэ?','Байгаль орчин','Засгийн газар','Зугаа цэнгэл','Тоног төхөөрөмж'],
+['"Neighbour" хэн бэ?','Хөрш','Найз','Багш','Хамаатан'],
+['"Borrow" гэж юу гэсэн үг вэ?','Зээлж авах','Худалдаж авах','Хаях','Нуух'],
+['"Island" гэж юу вэ?','Арал','Нуур','Уул','Ой'],
+['"Go" үйл үгийн өнгөрсөн цаг аль вэ?','went','goed','gone','going'],
+['"Buy" үйл үгийн өнгөрсөн цаг аль вэ?','bought','buyed','brought','buys'],
+['"Child" үгийн олон тоо аль вэ?','children','childs','childrens','childes'],
+['"Good" үгийн харьцуулсан зэрэг аль вэ?','better','gooder','best','more good'],
+['"He ___ football every Sunday."','plays','play','playing','to play'],
+['"There ___ three books on the table."','are','is','am','be'],
+['"I am interested ___ music."','in','on','at','for'],
+['"I ___ TV when she called."','was watching','watch','am watching','have watch'],
+['"Expensive" үгийн эсрэг утгатай үг аль вэ?','Cheap','Rich','Heavy','Costly'],
+['"Difficult" үгийн ижил утгатай үг аль вэ?','Hard','Easy','Soft','Simple'],
+['"Hurry up!" гэвэл юу гэсэн үг вэ?','Хурдлаарай!','Дээш хараарай!','Зогсоорой!','Болгоомжтой!'],
+['"I’m starving" гэвэл юу гэсэн үг вэ?','Маш их өлсөж байна','Одыг харж байна','Дөнгөж эхэлж байна','Даарч байна'],
+['"Never mind" гэвэл юу гэсэн үг вэ?','Зүгээр дээ, хамаагүй','Хэзээ ч бүү март','Сайн бодоорой','Би мэдэхгүй'],
+['Аль нь зөв бичигдсэн бэ?','Because','Becouse','Becase','Beacause'],
+['Аль нь зөв бичигдсэн бэ?','Tomorrow','Tommorow','Tommorrow','Tomorow'],
+['Аль нь зөв бичигдсэн бэ?','Beautiful','Beutiful','Beautifull','Beatiful'],
+['"See you later" гэж хэзээ хэлдэг вэ?','Салах үед','Анх танилцахад','Хоолны өмнө','Уучлалт гуйхад']
+];
+
+/* Түвшин: нас нь асуултын хүндрэл, хугацааг заана */
+const LV={k:{n:'Хүүхэд',a:'6–11 нас'},t:{n:'Өсвөр нас',a:'12–17 нас'},a:{n:'Том хүн',a:'18+ нас'}};
+const lvOf=q=>LV[q.lv]?q.lv:q.kid?'k':'a';
+const lvTx=p=>`${LV[p.lv].n} · ${LV[p.lv].a}`;
+
 /* ---------- Үеүд ---------- */
 const ROUNDS=[
  {id:'word',team:true,name:'Үгийн сүлжээ',sub:'Хүнд асуулттай кроссворд, 10 сүлжээ',how:'Нэг сүлжээг бүгд ээлжилж бөглөнө. Ээлж бүрт нэг асуулт сонгоод хариултаа бичнэ. Асуулт бүр 100–300 оноотой. Буруу бол нэг үсэг нь нээгдэж, ээлж дараагийн хүнд шилжинэ. Сүлжээ дуусах бүрт онооны самбар гарна.'},
  {id:'eng',ph:'Англи хэлний 4 асуулт: үгийн утга, хэлц, дүрэм, зөв бичих. Асуулт зурагт дээр гарна, хариултаа утсан дээрээ дарна. Хурдан хариулбал нэмэлт оноо.',name:'Англи хэл',sub:'Үг, хэлц, дүрмийн сорил',how:'Англи хэлний 4 асуулт: үгийн утга, хэлц, дүрэм, зөв бичих. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо. Хүүхдэд хялбар асуулт гарна.'},
  {id:'quiz',ph:'3 асуулт. Асуулт зурагт дээр гарна, хариултаа утсан дээрээ дарна. Хурдан хариулбал нэмэлт оноо.',name:'Асуулт хариулт',sub:'4 сонголттой асуулт',how:'3 асуулт. Сумаар хариултаа сонго. Хурдан хариулбал нэмэлт оноо.'},
  {id:'spin',team:true,name:'Азын хүрд',sub:'2 баг хүрд эргүүлж үсэг таана',how:'2 баг нэг асуултын хариултыг ээлжилж таана. Хүрдээ эргүүлээд нэг үсэг хэлнэ: тэр үсэг хэдэн удаа байна × хүрдний оноо. «Алгас» таарвал үсэг хэлэх эрхээ алдана. «★ Аз» таарвал дахин эргүүлнэ. Ээлжиндээ хариултаа бичиж болно: зөв бол +300.'},
- {id:'mem',ph:'Зурагт дээр гэрэлтсэн сумнуудын дарааллыг санаад утсан дээрээ яг адилхан дар. Удаан тэсэх тусам оноо өснө.',name:'Санах ой',sub:'Гэрэлтсэн дарааллыг давт',how:'Гэрэлтсэн сумнуудын дарааллыг санаад яг адилхан дар. Удаан тэсэх тусам оноо өснө.'},
+ {id:'mem',ph:'5 өөр даалгавар: алга болсон зургийг олох, хайрцагт нуусан зүйлийг мөрдөх, тоолох, дараалал тогтоох гэх мэт. Зурагт руу сайн ажиглаад хариултаа утсан дээрээ дарна. Хурдан хариулбал нэмэлт оноо.',name:'Санах ой',sub:'5 өөр даалгавар: ажигла, тогтоо, ол',how:'5 өөр даалгавар: алга болсон зургийг олох, хайрцагт нуусан зүйлийг мөрдөх, тоолох, дараалал тогтоох гэх мэт. Сайн ажиглаад сумаар хариулна. Хурдан хариулбал нэмэлт оноо.'},
  {id:'move',ph:'Хөдөлгөөнт анхаарлын тоглоом. Зурагт дээр бичигдсэн зүг рүү утсан дээрээ хуруугаараа шудар. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу шудар, "Битгий хөдөл" гэвэл утсандаа бүү хүр.',name:'Зааж үз',sub:'Удирдлагаараа зүг рүү заа',how:'Хөдөлгөөнт анхаарлын тоглоом. Удирдлагаа дэлгэц дээр бичигдсэн зүг рүү заа: дээш, доош, зүүн, баруун, булангууд. "ЭСРЭГЭЭР" гэвэл эсрэг тал руу, "Битгий хөдөл" гэвэл голдоо барина. Сумтай товчоор ч тоглож болно.'},
  {id:'math',name:'Хурдан тооцоо',sub:'Хугацаанд олон бодлого',how:'Хугацаанд аль болох олон бодлого бод. Зөв +25, буруу −10.'},
  {id:'time',ph:'Тоглогч бүрт өөр санамсаргүй секунд өгнө. Цаг нуугдана. Яг тэр секунд болсон гэж бодоод утсан дээрх товчоо дар.',name:'Цагийн мэдрэмж',sub:'Нууц цагаар секунд таах',how:'Тоглогч бүрт өөр санамсаргүй секунд өгнө. Цаг нуугдана. Яг тэр секунд болсон гэж бодоод OK дар.'}
@@ -469,7 +553,7 @@ const ROUNDS=[
 
 /* Утастай тоглоом: сервер нь тохируулагдсан үед л цэсэнд гарна */
 const BUZZ=(window.BUZZ_API||'').replace(/\/+$/,'');
-if(BUZZ)ROUNDS.push({id:'buzz',ph:'Асуулт зурагт дээр гарахад утсан дээрх товчоо түрүүлж дарсан баг хариулах эрхтэй болж, хариултаа утас руугаа хэлнэ. Зөв бол +100, буруу бол −50 ба эрх нөгөө багт шилжинэ. Нийт 7 асуулт.',team:true,name:'Түрүүлж дар',sub:'2 баг, утсаараа дарж, хэлж хариулна',how:'Баг бүр гар утсаараа QR уншуулж холбогдоно. Асуулт зурагт дээр гарахад утсан дээрх товчоо түрүүлж дарсан баг хариулах эрхтэй болж, хариултаа утас руугаа хэлнэ. Зөв бол +100, буруу бол −50 ба эрх нөгөө багт шилжинэ. Нийт 7 асуулт.'});
+if(BUZZ)ROUNDS.push({id:'buzz',ph:'Асуулт зурагт дээр гарахад утсан дээрх товчоо түрүүлж дарсан баг хариулах эрхтэй болж, зөв хариултаа утсан дээрээ сонгоно. Зөв бол +100, буруу бол −50 ба эрх нөгөө багт шилжинэ. Нийт 7 асуулт.',team:true,name:'Түрүүлж дар',sub:'2 баг, утсаараа түрүүлж дарж хариулна',how:'Баг бүр гар утсаараа QR уншуулж холбогдоно. Асуулт зурагт дээр гарахад утсан дээрх товчоо түрүүлж дарсан баг хариулах эрхтэй болж, зөв хариултаа утсан дээрээ сонгоно. Зөв бол +100, буруу бол −50 ба эрх нөгөө багт шилжинэ. Нийт 7 асуулт.'});
 
 /* ---------- Төлөв ---------- */
 let S={mode:'remote',teams:['Улаан баг','Цэнхэр баг'],players:[],round:0,turn:0,order:[],phase:'title',last:{},played:{},wlev:0,games:0,started:false};
@@ -539,15 +623,15 @@ function title(){
  ${hint('Удирдлагын <span class="k">▲▼◀▶</span> сумаар шилжиж, <span class="k">OK</span> товчоор сонгоно')}`;
  focusFirst();
 }
-function newPlayer(i){const used=S.players.map(p=>p.name);let k=i+1;while(used.includes('Тоглогч '+k))k++;return{name:'Тоглогч '+k,kid:false,color:COLORS[i%8],score:0}}
+function newPlayer(i){const used=S.players.map(p=>p.name);let k=i+1;while(used.includes('Тоглогч '+k))k++;return{name:'Тоглогч '+k,lv:'a',color:COLORS[i%8],score:0}}
 function setup(){
  if(PH.on){lobby();return}
  clearAll();S.phase='setup';
  if(!S.players.length){for(let i=0;i<4;i++)S.players.push(newPlayer(i))}
  const n=S.players.length;
- app.innerHTML=`<h2>Хэн хэн тоглох вэ?</h2><p class="mute">Нэр дээр нь OK дарж солино. Хүүхдэд тоглоом илүү хялбар, хугацаа илүү урт өгнө.</p>
+ app.innerHTML=`<h2>Хэн хэн тоглох вэ?</h2><p class="mute">Нэр дээр нь OK дарж солино. Насны түвшнээ сонгоорой: асуултын хүндрэл, хугацаа түүнд таарна.</p>
  <div class="grid${n>4?' many':''}">${S.players.map((p,i)=>`<div class="pc">${av(p,'')}<button class="f" data-a="pickName" data-v="${i}">${esc(p.name)}</button>
- <button class="f" data-a="kid" data-v="${i}">${p.kid?'Хүүхэд':'Том хүн'}</button>${n>2?`<button class="f x" data-a="del" data-v="${i}">Хасах</button>`:''}</div>`).join('')}</div>
+ <button class="f" data-a="kid" data-v="${i}">${lvTx(p)}</button>${n>2?`<button class="f x" data-a="del" data-v="${i}">Хасах</button>`:''}</div>`).join('')}</div>
  <div class="row">${hasPhones()?'<button class="f" data-a="mode">Буцах</button>':''}${n<8?'<button class="f" data-a="add">+ Тоглогч нэмэх</button>':''}<button class="f pri" id="go" data-a="start">Эхлэх (${n} тоглогч)</button></div>
  ${hint('2–8 хүн тоглоно. <span class="k">BACK</span> товчоор цонх хаана')}`;
  focusFirst('#go');
@@ -573,7 +657,7 @@ function closeOv(){document.querySelectorAll('.ov').forEach(o=>{const c=o._cance
 
 function named(i){closeOv();if(S.mode==='team')S.players.forEach((p,j)=>{if(j<2)p.name=S.teams[j]});S.phase==='setup'?lobby():roundIntro();focusFirst(`[data-a=tname][data-v="${i}"]`)}
 function start(){
- S.players.forEach(p=>p.score=0);S.played={};S.wlev=0;S.games=0;S.started=true;S.wpool=null;S.spool=null;S.bpool=null;pool={k:shuffle(QK),a:shuffle(QA)};menu();
+ S.players.forEach(p=>p.score=0);S.played={};S.wlev=0;S.games=0;S.started=true;S.wpool=null;S.spool=null;S.bpool=null;pool={k:shuffle(QK),t:shuffle(QT),a:shuffle(QA)};menu();
 }
 function menu(){
  hit('menu');if(PH.on)seat();
@@ -598,7 +682,7 @@ function roundIntro(){
 function handoff(){
  clearAll();S.phase='handoff';const p=cur();PH.who=[S.order[S.turn]];PH.claim='';const own=phonesOf(PH.who[0]).length;
  app.innerHTML=`<div class="tag">${ROUNDS[S.round].name} · ${S.turn+1}/${S.players.length}</div>${av(p,'big')}<h1 style="margin-top:2vh">${esc(p.name)}, ${S.mode==='team'?'танай':'таны'} ээлж!</h1>
- <p class="mute">${own?(S.mode==='team'?'Нэг хүн утсан дээрээ «Бэлэн!» дарж багийнхаа өмнөөс тоглоно.':'Утсан дээрээ «Бэлэн!» дарна уу.'):'Удирдлагаа аваад бэлэн болмогц OK дар.'}${p.kid?' (Хүүхдийн түвшин)':''}</p><button class="f pri" data-a="play" style="margin-top:3vh">Бэлэн!</button>`;
+ <p class="mute">${own?(S.mode==='team'?'Нэг хүн утсан дээрээ «Бэлэн!» дарж багийнхаа өмнөөс тоглоно.':'Утсан дээрээ «Бэлэн!» дарна уу.'):'Удирдлагаа аваад бэлэн болмогц OK дар.'}${p.lv!=='a'?` (${LV[p.lv].n}, ${LV[p.lv].a})`:''}</p><button class="f pri" data-a="play" style="margin-top:3vh">Бэлэн!</button>`;
  focusFirst();
 }
 function whoPill(p,sub='ЭЭЛЖ'){return`<div class="who" style="--pc:${p.color}">${av(p)}<span><small>${sub}</small>${esc(p.name)}</span><b>${p.score}</b></div>`}
@@ -613,8 +697,8 @@ function finishTurn(pts,detail){
 function next(){S.turn++;if(S.turn<S.players.length)handoff();else board()}
 
 /* --- 1. Асуулт хариулт --- */
-function playQuiz(KB=QK,AB=QA,pk='k',pa='a',N=3){
- const p=cur(),key=p.kid?pk:pa,src=p.kid?KB:AB;let qi=0,pts=0,right=0;const T=p.kid?20:15;
+function playQuiz(B={k:QK,t:QT,a:QA},pre='',N=3){
+ const p=cur(),key=pre+p.lv,src=B[p.lv];let qi=0,pts=0,right=0;const T={k:20,t:17,a:15}[p.lv];
  const ask=()=>{
   if(!pool[key]||pool[key].length<1)pool[key]=shuffle(src);
   const q=pool[key].pop(),opts=shuffle([0,1,2,3]);const correct=opts.indexOf(0);let t0=performance.now(),done=false;
@@ -638,20 +722,67 @@ function playQuiz(KB=QK,AB=QA,pk='k',pa='a',N=3){
  ask();
 }
 
-/* --- 2. Санах ой --- */
+/* --- 2. Санах ой: ээлж бүрт 6 төрлийн даалгаврын 5 нь санамсаргүй дарааллаар гарна --- */
+const PIC=['🎅','🎄','🎁','🔔','🍬','🍊','🎈','⭐','🐫','🐎','🐑','🚗','⚽','🎸','👑','🍰','🍎','🎩','🔑','⏰','📷','🐟','🍄','🌙'];
 function playMem(){
- const p=cur();let seq=[],lives=p.kid?3:1,best=0,step=0,input=false;const speed=p.kid?750:550;
- for(let i=0;i<3;i++)seq.push(Math.random()*4|0);
- const draw=msg=>{app.innerHTML=`${topBar(`Амь: <span class="lives">${'♥'.repeat(lives)}</span> · Урт: <b class="gold">${seq.length}</b>`)}
-  <div class="fb" id="fb">${msg}</div><div class="pads" style="margin-top:3vh">${[0,1,2,3].map(i=>`<button class="pad p${i}" data-a="pad" data-v="${i}" tabindex="-1">${ARW[i]}</button>`).join('')}</div>${hint('Дарааллыг сумаар давт')}`};
- const lit=(i,ms)=>{const el=app.querySelector('.p'+i);if(!el)return;el.classList.add('lit');tone(PADF[i],ms/1000*.9,'triangle');later(()=>el.classList.remove('lit'),ms*.8)};
- const show=()=>{input=false;step=0;draw('Ажигла…');setPad({k:'mem',on:0,h:'Зурагт руугаа харж дарааллыг санаарай'});seq.forEach((s,i)=>later(()=>lit(s,speed),600+i*speed));later(()=>{input=true;setPad({k:'mem',on:1,h:'Одоо дарааллыг давт!',f:v=>v>=0&&v<4&&press(v)});$('#fb').textContent='Одоо чиний ээлж!'},600+seq.length*speed)};
- const press=i=>{if(!input)return;lit(i,260);
-  if(i===seq[step]){step++;if(step===seq.length){best=seq.length;input=false;$('#fb').textContent='Зөв!';sGood();if(seq.length>=15){later(()=>finishTurn(best*30,`Хамгийн урт дараалал: ${best}`),900);return}seq.push(Math.random()*4|0);later(show,1000)}}
-  else{input=false;lives--;sBad();if(lives>0){$('#fb').textContent='Алдлаа! Дахиад нэг оролдлого';later(show,1400)}else{$('#fb').textContent='Алдлаа!';later(()=>finishTurn(best*30,`Хамгийн урт дараалал: ${best}`),1300)}}};
- ACT.pad=v=>press(+v);
- keyFn=n=>{if(n in DIRIDX)press(DIRIDX[n]);return true};
- show();
+ const p=cur(),L={k:0,t:1,a:2}[p.lv],N=5,T=[16,13,11][L],kinds=shuffle(['gone','shell','fresh','count','order','path']).slice(0,N);
+ let i=0,pts=0,right=0,pick=null;
+ const r=n=>Math.random()*n|0,nums=(c,d)=>{const s=new Set([c]);while(s.size<4){const x=c+r(2*d+1)-d;if(x>0)s.add(x)}return shuffle([...s])};
+ const pics=(a,cls='')=>a.map(x=>`<span class="mp ${cls}">${x}</span>`).join('');
+ const stage=(title,html)=>{setPad({k:'wait',h:title,p:'Зурагт руугаа хараарай'});
+  app.innerHTML=`${topBar(`Даалгавар ${i+1}/${N} · <b class="gold">${pts}</b>`)}<div class="fb" id="fb">${title}</div><div class="mst" id="ms">${html}</div><div id="mo"></div>${hint('Сумаар эсвэл өнгөт товчоор хариулна')}`};
+ /* Хариулт авах: f(0..3) -> зөв эсэх, null бол үргэлжилнэ */
+ const answer=(f,show)=>{const t0=performance.now();let done=false;
+  const end=ok=>{done=true;pick=null;cancelAnimationFrame(raf);bar.style.width='0';show&&show();
+   if(ok){const g=60+Math.round(20*Math.max(0,1-(performance.now()-t0)/1000/T));pts+=g;right++;sGood();$('#fb').textContent='Зөв! +'+g}else{sBad();$('#fb').textContent=ok===null?'Цаг дууслаа':'Буруу'}
+   setPad({k:'wait',h:$('#fb').textContent,p:'Зурагт руугаа хараарай'});
+   later(()=>{i++;i<N?play():finishTurn(pts,`${N} даалгавраас ${right} зөв`)},1900)};
+  pick=v=>{if(done)return;const ok=f(v);if(ok!==null)end(ok)};
+  const tick=()=>{const left=T-(performance.now()-t0)/1000;bar.style.width=Math.max(0,left/T*100)+'%';if(left<=0)end(null);else raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick)};
+ const choose=(title,opts,good)=>{const c=opts.indexOf(good);$('#fb').textContent=title;
+  $('#mo').innerHTML=`<div class="dia mdia">${opts.map((o,j)=>`<div class="opt o${j}" data-a="pad" data-v="${j}"><span class="kk c${j}">${ARW[j]}</span><span class="mo">${o}</span></div>`).join('')}</div>`;
+  let hit=-1;setPad({k:'opts',big:1,hs:1,h:title,o:opts.map(String),f:v=>v>=0&&v<4&&pick&&pick(v)});
+  answer(v=>{hit=v;return v===c},()=>app.querySelectorAll('.mdia .opt').forEach((e,j)=>e.classList.add(j===c?'ok':j===hit?'bad':'dim')))};
+ const pads=(title,on)=>{$('#fb').textContent=title;setPad({k:'mem',on:on?1:0,h:title,f:v=>v>=0&&v<4&&pick&&pick(v)})};
+ const PLAYS={
+  /* Аль зураг алга болсон бэ */
+  gone(){const s=shuffle(PIC),n=[4,6,7][L],a=s.slice(0,n),g=a[r(n)];stage('Зургуудыг сайн тогтоо!',pics(a));
+   later(()=>{$('#ms').innerHTML=pics(a.map(()=>'🎁'));sTick()},[5000,4500,4000][L]);
+   later(()=>{$('#ms').innerHTML=pics(shuffle(a.filter(x=>x!==g)));choose('Аль нь алга болсон бэ?',shuffle([g,...s.slice(n,n+3)]),g)},[6000,5500,5000][L])},
+  /* Аль зураг шинээр нэмэгдсэн бэ */
+  fresh(){const s=shuffle(PIC),n=[4,6,8][L],a=s.slice(0,n),g=s[n];stage('Зургуудыг сайн тогтоо!',pics(a));
+   later(()=>{$('#ms').innerHTML=pics(a.map(()=>'🎁'));sTick()},[5000,4500,4000][L]);
+   later(()=>{$('#ms').innerHTML=pics(shuffle([...a,g]));choose('Аль нь шинээр нэмэгдсэн бэ?',shuffle([g,...shuffle(a).slice(0,3)]),g)},[6000,5500,5000][L])},
+  /* Хэдэн ширхэг байсан бэ */
+  count(){const[a,b,c]=shuffle(PIC),m=[4,6,8][L]+r(4),list=shuffle([...Array(m).fill(a),...Array(m-1+r(3)).fill(b),...(L?Array(3+r(3)).fill(c):[])]),g=shuffle(L?[a,b]:[a])[0],n=list.filter(x=>x===g).length;
+   stage('Сайн ажигла, удахгүй алга болно!',pics(list,'sm'));
+   later(()=>{$('#ms').innerHTML=pics([g]);choose(`${g} хэд байсан бэ?`,nums(n,3),n)},[6000,5000,4500][L])},
+  /* Дараалал */
+  order(){const n=[3,5,6][L],s=shuffle(PIC),a=s.slice(0,n),k=r(n),sp=[1400,1100,900][L];stage('Дарааллыг нь тогтоо!','');
+   a.forEach((x,j)=>later(()=>{$('#ms').innerHTML=`<span class="mp xl">${x}</span>`;tone(440+j*70,.12,'triangle')},700+j*sp));
+   later(()=>{$('#ms').innerHTML='';choose(`${k+1} ${k===0||k===3?'дэх':'дахь'} зураг аль нь байсан бэ?`,shuffle([a[k],...shuffle(a.filter(x=>x!==a[k]).concat(n<4?s[n]:[])).slice(0,3)]),a[k])},900+n*sp)},
+  /* Хайрцгууд байраа солино */
+  shell(){const XY=[[50,14],[14,50],[86,50],[50,86]],g=PIC[r(PIC.length)],n=[4,6,8][L],sp=[800,600,460][L];let at=[0,1,2,3];const win=r(4);
+   stage(`${g} хаана байгааг ажигла!`,'');$('#ms').className='mshell';
+   $('#ms').innerHTML=at.map(j=>`<button class="mbox" data-a="pad" data-v="${j}" tabindex="-1">${j===win?g:'▫️'}</button>`).join('')+ARW.map((a,j)=>`<i class="mar c${j}" style="left:${[50,-6,106,50][j]}%;top:${[-6,50,50,106][j]}%">${a}</i>`).join('');
+   const el=[...app.querySelectorAll('.mbox')],put=()=>el.forEach((e,j)=>{e.style.left=XY[at[j]][0]+'%';e.style.top=XY[at[j]][1]+'%';e.dataset.v=at[j]});
+   el.forEach(e=>e.style.setProperty('transition',`left ${sp*.8}ms ease-in-out,top ${sp*.8}ms ease-in-out`,'important'));put();
+   later(()=>{el.forEach(e=>{e.textContent='🎁'});$('#fb').textContent='Нүдээ бүү салга!'},2200);
+   let last=-1;for(let k=0;k<n;k++)later(()=>{let a,b,c;do{a=r(4);b=r(4);c=Math.min(a,b)*4+Math.max(a,b)}while(a===b||c===last);last=c;[at[a],at[b]]=[at[b],at[a]];put();sTick()},2900+k*sp);
+   later(()=>{pads(`${g} аль хайрцагт байна?`,true);answer(v=>v===at[win],()=>{el[win].textContent=g;el[win].classList.add('ok')})},3000+n*sp)},
+  /* Өнгөний дараалал: том хүнд урвуугаар */
+  path(){const n=[3,4,5][L],rev=L>0&&Math.random()<.6,seq=Array.from({length:n},()=>r(4)),want=rev?[...seq].reverse():seq,sp=[800,650,550][L];let step=0;
+   stage('Гэрлийн дарааллыг тогтоо!','');$('#ms').className='pads';
+   $('#ms').innerHTML=ARW.map((a,j)=>`<button class="pad p${j}" data-a="pad" data-v="${j}" tabindex="-1">${a}</button>`).join('');
+   const lit=(j,ms)=>{const e=app.querySelector('.p'+j);if(!e)return;e.classList.add('lit');tone(PADF[j],ms/1000*.9,'triangle');later(()=>e.classList.remove('lit'),ms*.7)};
+   seq.forEach((s,k)=>later(()=>lit(s,sp),900+k*sp));
+   later(()=>{pads(rev?'Одоо УРВУУГААР нь давт!':'Одоо яг тэр дарааллаар давт!',true);answer(v=>{lit(v,260);return v!==want[step]?false:++step===n?true:null})},1000+n*sp)}
+ };
+ const play=()=>{pick=null;PLAYS[kinds[i]]()};
+ ACT.pad=v=>pick&&pick(+v);
+ keyFn=n=>{if(n in DIRIDX&&pick)pick(DIRIDX[n]);return true};
+ play();
 }
 
 /* --- 3. Зааж үз (хөдөлгөөнт анхаарал) ---
@@ -661,7 +792,7 @@ const DIRS=[{n:'Баруун',s:'→',x:1,y:0},{n:'Баруун дээд',s:'↗
  {n:'Зүүн',s:'←',x:-1,y:0},{n:'Зүүн доод',s:'↙',x:-1,y:1},{n:'Доош',s:'↓',x:0,y:1},{n:'Баруун доод',s:'↘',x:1,y:1}];
 const tilePos=d=>(d.x<0?'left:4vw;':d.x>0?'right:4vw;':'left:50%;margin-left:calc(min(15vh,11vw)/-2);')+(d.y<0?'top:13vh;':d.y>0?'bottom:5vh;':'top:50%;margin-top:calc(min(15vh,11vw)/-2);');
 function playMove(){
- const p=cur(),kid=p.kid,N=kid?10:12,dirs=kid?[0,2,4,6]:[0,1,2,3,4,5,6,7];
+ const p=cur(),kid=p.lv==='k',teen=p.lv==='t',N=kid?10:12,dirs=kid?[0,2,4,6]:[0,1,2,3,4,5,6,7];
  let i=0,ok=0,pts=0,cmd=null,t0=0,T=1,state='ready',mode='key',vx=0,vy=0,zone='home',zSince=0,lastD=-1,readyAt=0;
  app.innerHTML=`${topBar(`<span id="mc">0/${N}</span> · <b class="gold" id="sc">0</b>`)}
  ${dirs.map(j=>`<div class="mt" id="mt${j}" style="${tilePos(DIRS[j])}">${DIRS[j].s}</div>`).join('')}
@@ -685,9 +816,9 @@ function playMove(){
   if(kid){if(n==='up'||n==='down')vx=0;else vy=0}
   zone=-1;setPos(vx*.8,vy*.8);return true};
  const next=()=>{
-  const r=Math.random();const type=kid?(r<.12?'stop':'go'):(r<.14?'stop':r<.44?'opp':'go');
+  const r=Math.random();const type=kid?(r<.12?'stop':'go'):(r<.14?'stop':r<(teen?.3:.44)?'opp':'go');
   let d;do{d=dirs[Math.random()*dirs.length|0]}while(d===lastD);lastD=d;
-  cmd={t:type,d};T=type==='stop'?(kid?3:2.5):kid?4.5:Math.max(1.8,3.2-i*.12);
+  cmd={t:type,d};T=type==='stop'?(kid?3:2.5):kid?4.5:Math.max(1.8,3.2-i*.12)+(teen?.6:0);
   app.querySelectorAll('.mt').forEach(e=>e.classList.remove('ok','bad'));
   if(type==='stop')msg('','✋ Битгий хөдөл!','Голдоо бариад зогс');
   else msg(type==='opp'?'ЭСРЭГЭЭР!':'',(kid?DIRS[d].s+' ':'')+DIRS[d].n,'');
@@ -717,19 +848,20 @@ function playMove(){
 }
 
 /* --- 4. Хурдан тооцоо --- */
-function mathQ(kid){let a,b,op,ans;const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
- const t=r(0,kid?2:3);
- if(t===0){a=r(kid?5:24,kid?30:99);b=r(kid?3:17,kid?20:99);op='+';ans=a+b}
- else if(t===1){a=r(kid?10:60,kid?40:180);b=r(kid?2:13,a-1);op='−';ans=a-b}
- else if(t===2){a=r(kid?2:4,kid?9:13);b=r(kid?2:6,kid?10:15);op='×';ans=a*b}
- else{b=r(3,13);ans=r(4,15);a=b*ans;op='÷'}
+function mathQ(lv){let a,b,op,ans;const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
+ const c={k:[5,30,3,20,10,40,2,2,9,2,10,0,0,0,0],t:[12,60,8,50,30,110,5,3,10,3,12,3,10,3,10],a:[24,99,17,99,60,180,13,4,13,6,15,3,13,4,15]}[lv];
+ const t=r(0,lv==='k'?2:3);
+ if(t===0){a=r(c[0],c[1]);b=r(c[2],c[3]);op='+';ans=a+b}
+ else if(t===1){a=r(c[4],c[5]);b=r(c[6],a-1);op='−';ans=a-b}
+ else if(t===2){a=r(c[7],c[8]);b=r(c[9],c[10]);op='×';ans=a*b}
+ else{b=r(c[11],c[12]);ans=r(c[13],c[14]);a=b*ans;op='÷'}
  const set=new Set([ans]);while(set.size<4){const d=ans+r(-6,6);if(d>=0)set.add(d)}
  return{text:`${a} ${op} ${b} = ?`,ans,opts:shuffle([...set])}}
 function playMath(){
- const p=cur(),T=p.kid?45:30;let pts=0,ok=0,bad=0,q,t0=performance.now(),lock=false;
+ const p=cur(),T={k:45,t:38,a:30}[p.lv];let pts=0,ok=0,bad=0,q,t0=performance.now(),lock=false;
  app.innerHTML=`${topBar(`Оноо: <b class="gold" id="sc">0</b>`)}<div class="clock" id="mq" style="font-size:clamp(50px,8vw,170px)"></div><div class="fb" id="fb"></div>
  <div class="dia" id="mo" style="width:min(70vw,1100px)"></div><button class="f vbtn" data-a="mvoice">🎤 Дуугаар хариулах</button>${hint('Сумаар зөв хариултыг сонго'+vHint())}`;
- const nq=()=>{q=mathQ(p.kid);$('#mq').textContent=q.text;$('#mo').innerHTML=q.opts.map((o,i)=>`<div class="opt o${i}" data-a="mans" data-v="${i}" style="justify-content:center"><span class="kk c${i}">${ARW[i]}</span><span style="font-size:1.4em">${o}</span></div>`).join('')+`<div class="mid" id="tm"></div>`;setPad({k:'opts',big:1,h:q.text,o:q.opts.map(String),f:v=>v>=0&&v<4&&ans(v)})};
+ const nq=()=>{q=mathQ(p.lv);$('#mq').textContent=q.text;$('#mo').innerHTML=q.opts.map((o,i)=>`<div class="opt o${i}" data-a="mans" data-v="${i}" style="justify-content:center"><span class="kk c${i}">${ARW[i]}</span><span style="font-size:1.4em">${o}</span></div>`).join('')+`<div class="mid" id="tm"></div>`;setPad({k:'opts',big:1,h:q.text,o:q.opts.map(String),f:v=>v>=0&&v<4&&ans(v)})};
  const ans=i=>{if(lock)return;if(q.opts[i]===q.ans){pts+=25;ok++;sGood();$('#fb').textContent='Зөв!';$('#fb').style.color='var(--grn)'}else{pts=Math.max(0,pts-10);bad++;sBad();$('#fb').textContent='Буруу';$('#fb').style.color='var(--red)'}$('#sc').textContent=pts;nq()};
  ACT.mans=v=>ans(+v);
  const voice=()=>{if(lock||!canVoice())return;cancelAnimationFrame(raf);const ps=performance.now(),resume=()=>{t0+=performance.now()-ps;raf=requestAnimationFrame(tick)};
@@ -743,7 +875,7 @@ function playMath(){
 
 /* --- 5. Цагийн мэдрэмж --- */
 function playTime(){
- const p=cur(),TG=p.kid?5+(Math.random()*6|0):5+(Math.random()*11|0),hideAt=p.kid?3:2;let t0=0,state=0;
+ const p=cur(),TG=5+(Math.random()*{k:6,t:8,a:11}[p.lv]|0),hideAt=p.lv==='k'?3:2;let t0=0,state=0;
  app.innerHTML=`${topBar('Зорилго: '+TG+'.00 секунд')}<div class="big" style="margin-bottom:1vh">${TG} секунд</div><p>Эхний ${hideAt} секундэд цаг харагдана, дараа нь нуугдана.</p><div class="clock" id="ck">0.00</div><div class="fb" id="fb">${phonesOf(PH.who?PH.who[0]:-1).length?'Утсан дээрээ «Эхлэх» дар':'Эхлэхийн тулд OK дар'}</div>
  <button class="f pri" id="tb" data-a="tbtn" style="margin-top:2vh">Эхлэх</button>`;
  focusFirst();
@@ -858,7 +990,7 @@ function playWord(){
   app.querySelectorAll('.wcl .f').forEach(b=>b.addEventListener('focus',()=>hl(+b.dataset.v)));
   focusFirst('.wcl .f')};
  const hl=i=>app.querySelectorAll('.xc').forEach(e=>e.classList.toggle('hl',e.dataset.w.includes(' '+i+' ')));
- const startTurn=()=>{busy=false;entry=null;TL=P().kid?120:90;t0=performance.now();draw();announce('Ээлж: '+P().name,P().color)};
+ const startTurn=()=>{busy=false;entry=null;TL={k:120,t:105,a:90}[P().lv];t0=performance.now();draw();announce('Ээлж: '+P().name,P().color)};
  const switchTurn=m=>{busy=true;msgTxt=m;closeOv();draw();later(()=>{turn++;msgTxt='';startTurn()},1800)};
  const openEntry=i=>{if(busy)return;const x=cx.pl[i];
   entry={i,x,fixed:[...x.w].map((ch,j)=>known(keyAt(x,j))?ch:''),typed:[]};
@@ -961,7 +1093,7 @@ function playSpin(){
  draw();later(turnAnn,300);
 }
 
-/* --- Түрүүлж дар: 2 баг утсаараа дарж, хэлж хариулна --- */
+/* --- Түрүүлж дар: түрүүлж дарсан баг хариултаа утсан дээрээ сонгоно --- */
 const QB=[
 ['Монголын хамгийн өндөр оргил аль вэ?','Хүйтний оргил','Отгонтэнгэр','Мөнххайрхан','Цамбагарав'],
 ['Бразилын нийслэл аль вэ?','Бразилиа','Рио-де-Жанейро','Сан-Паулу','Сальвадор'],
@@ -982,8 +1114,6 @@ const QB=[
 ['Хүний биеийн хамгийн том эрхтэн аль вэ?','Арьс','Элэг','Уушги','Тархи'],
 ['Инсулиныг аль эрхтэн ялгаруулдаг вэ?','Нойр булчирхай','Элэг','Бөөр','Дэлүү']
 ];
-/* Зөвхөн үгээр хариулдаг асуулт: тоог дуугаар таних найдваргүй */
-const wordy=a=>a.filter(q=>q.slice(1).every(o=>!/[0-9IVX]/.test(o)&&o.length<=22));
 const BZ={code:'',key:'',ws:null,on:null,phones:[0,0],up:false,n:0,s:{},retry:500};
 function bzRand(n,abc){const b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>abc[x%abc.length]).join('')}
 function bzSet(o){Object.assign(BZ.s,o);if(BZ.up)BZ.ws.send(JSON.stringify({t:'set',s:BZ.s}))}
@@ -1006,60 +1136,47 @@ function bzOpen(){
  w.onclose=()=>{BZ.ws=null;BZ.up=false;BZ.phones=[0,0];BZ.on&&BZ.on({t:'phones'});if(PH.on&&S.phase==='setup')lobby();setTimeout(bzOpen,BZ.retry);BZ.retry=Math.min(5000,BZ.retry*2)};
 }
 setInterval(()=>{if(BZ.up)BZ.ws.send('ping')},25000);
-/* Сонссон текстийг 4 сонголттой тулгана. Эргэлзээтэй бол -1 (таамаглаж шүүхгүй) */
-function matchOpt(text,opts){
- const nm=t=>String(t).toUpperCase().replace(/Ё/g,'Е').replace(/Ү/g,'У').replace(/Ө/g,'О').replace(/Й/g,'И').replace(/[ЪЬ]/g,'').replace(/[^А-ЯA-Z0-9]/g,'');
- /* Сонголтуудад давтагддаг үгийг («нуур») хасаж, ялгаатай хэсгээр нь тулгана */
- const words=t=>String(t).split(/[\s-]+/).map(nm).filter(Boolean),W=opts.map(words),dup=w=>W.filter(x=>x.includes(w)).length>1;
- const cut=ws=>ws.filter(w=>!dup(w)).join(''),plain=W.some(w=>!cut(w));
- const T=plain?nm(text):cut(words(text));if(!T)return -1;
- const sim=o=>{let row=new Array(T.length+1).fill(0);
-  for(let i=1;i<=o.length;i++){const nx=[i];for(let j=1;j<=T.length;j++)nx[j]=Math.min(row[j]+1,nx[j-1]+1,row[j-1]+(o[i-1]===T[j-1]?0:1));row=nx}
-  return 1-Math.min(...row)/o.length};
- const N=W.map(w=>plain?w.join(''):cut(w)),r=N.map((o,i)=>({i,s:sim(o)})).sort((a,b)=>b.s-a.s||N[b.i].length-N[a.i].length),[a,b]=r;
- const L=N[a.i].length;if(a.s<(L<4?1:L<6?.75:.6))return -1; /* богино үг санамсаргүй таарахаас сэргийлнэ */
- if(a.s-b.s>=.15)return a.i;
- return a.s===1&&b.s===1&&N[a.i]!==N[b.i]&&N[a.i].includes(N[b.i])&&r[2].s<.85?a.i:-1;
-}
 function playBuzz(){
- const N=7,OPEN=25,STEAL=12,TALK=14,TC=['var(--red)','var(--blu)'],TN=S.teams.slice(),teams=[[],[]],ts=[0,0];
+ const N=7,OPEN=25,STEAL=12,PICK=10,TC=['var(--red)','var(--blu)'],TN=S.teams.slice(),teams=[[],[]],ts=[0,0];
  S.players.forEach((p,i)=>teams[i%2].push(i));
- const kids=S.players.some(p=>p.kid);
- let qi=0,q=null,opts=[],correct=0,phase='join',locked=[],who=-1,bad=[],end=0,span=1,tries=0,msg='';
- const next=k=>{if(!S.bpool)S.bpool={};if(!S.bpool[k]||!S.bpool[k].length)S.bpool[k]=shuffle(k==='k'?wordy(QK):wordy(QA).concat(QB));return S.bpool[k].pop()};
+ /* Асуултын түвшин тоглогчдын насаар ээлжилнэ */
+ const lvs=['a','t','k'].filter(l=>S.players.some(p=>p.lv===l));
+ let qi=0,q=null,opts=[],correct=0,phase='join',locked=[],who=-1,bad=[],end=0,span=1,msg='';
+ const next=k=>{if(!S.bpool)S.bpool={};if(!S.bpool[k]||!S.bpool[k].length)S.bpool[k]=shuffle({k:QK,t:QT,a:QA.concat(QB)}[k]);return S.bpool[k].pop()};
  const timer=s=>{span=s;end=performance.now()+s*1000};
  const head=()=>`<div class="top" style="justify-content:center"><div class="tsc">${TN.map((n,i)=>`<div class="tp${i===who?' on':''}" style="--tc:${TC[i]}">${esc(n)}<b>${ts[i]}</b></div>`).join('')}</div></div>`;
  /* ---- Утас холбох ---- */
  const url=i=>location.origin+location.pathname.replace(/[^/]*$/,'')+`buzz.html?r=${BZ.code}&t=${i}`;
  const join=()=>{phase='join';
   if(PH.on){assignTeams();setPad({k:'buzz'});
-   app.innerHTML=`<h2>Утсан дээрээ «Бэлэн!» дараарай</h2><p class="mute">Хариултаа утас руугаа хэлдэг тул микрофоныг зөвшөөрнө.</p>
+   app.innerHTML=`<h2>Утсаа бэлэн бариарай!</h2><p class="mute">Асуулт гармагц утсан дээрх том товчоо түрүүлж дараад, зөв хариултаа сонгоно.</p>
    <div class="bjoin">${[0,1].map(i=>`<div class="tcard" style="--tc:${TC[i]}"><h3>${esc(TN[i])}</h3><span class="mute" style="font-size:.85em">${esc(members(i))}</span><span class="n" id="bn${i}"></span></div>`).join('')}</div>
-   <p id="bst" style="min-height:1.5em"></p><div class="row"><button class="f" data-a="menu">Буцах</button><button class="f pri" data-a="bzgo">Эхлэх</button></div>`;
-   count();focusFirst('.pri');return}
+   <p id="bst" style="min-height:1.5em"></p><div class="row"><button class="f" data-a="menu">Буцах</button></div>`;
+   count();focusFirst();return}
   app.innerHTML=`<h2>Баг бүр утсаараа холбогдоорой</h2><p class="mute">Багийнхаа QR-ийг утасны камераар уншуулна. Нэг багаас хэдэн ч утас орж болно.</p>
   <div class="bjoin">${[0,1].map(i=>`<div class="tcard" style="--tc:${TC[i]}"><h3>${esc(TN[i])}</h3><div class="lockq" id="bq${i}"></div><span class="mute" style="font-size:.75em">${esc(members(i))}</span><span class="n" id="bn${i}"></span></div>`).join('')}</div>
   <p id="bst" style="min-height:1.5em"></p><div class="row"><button class="f" data-a="menu">Буцах</button><button class="f pri" data-a="bzgo">Эхлэх</button></div>`;
   [0,1].forEach(i=>drawQR(url(i),$('#bq'+i)));count();focusFirst('.pri')};
  const ready=()=>BZ.up&&BZ.phones[0]>0&&BZ.phones[1]>0;
- const count=()=>{if(phase!=='join')return;[0,1].forEach(i=>{const e=$('#bn'+i),c=BZ.phones[i];e.textContent=c?`✓ ${c} утас ${PH.on?'бэлэн':'холбогдсон'}`:PH.on?'«Бэлэн!» хүлээж байна…':'Утас хүлээж байна…';e.classList.toggle('ok',c>0)});
-  $('#bst').textContent=!BZ.up?'Сервертэй холбогдож байна… Интернэтээ шалгаарай.':ready()?'Хоёр баг бэлэн боллоо!':''};
- ACT.bzgo=()=>{if(phase!=='join')return;if(!ready()){sBad();$('#bst').textContent=BZ.up?PH.on?'Баг бүрээс дор хаяж нэг хүн утсан дээрээ «Бэлэн!» дарсан байх ёстой':'Баг бүрээс дор хаяж нэг утас холбогдсон байх ёстой':'Сервертэй холбогдоогүй байна. Интернэтээ шалгаарай.';return}ask()};
+ const count=()=>{if(phase!=='join')return;[0,1].forEach(i=>{const e=$('#bn'+i),c=BZ.phones[i];e.textContent=c?`✓ ${c} утас холбогдсон`:'Утас хүлээж байна…';e.classList.toggle('ok',c>0)});
+  $('#bst').textContent=!BZ.up?'Сервертэй холбогдож байна… Интернэтээ шалгаарай.':ready()?'Хоёр баг бэлэн боллоо!':PH.on?'Баг бүрд дор хаяж нэг утас хэрэгтэй. ☰ Цэс → «Утас холбох QR»':'';
+  if(PH.on&&ready()&&!going){going=true;later(()=>{going=false;if(phase==='join'&&ready())ask();else count()},2500)}};
+ let going=false;
+ ACT.bzgo=()=>{if(phase!=='join')return;if(!ready()){sBad();$('#bst').textContent=BZ.up?'Баг бүрээс дор хаяж нэг утас холбогдсон байх ёстой':'Сервертэй холбогдоогүй байна. Интернэтээ шалгаарай.';return}ask()};
  /* ---- Асуулт ---- */
  const draw=()=>{const done=phase==='done';
   const s=phase==='open'?`<div class="big" id="bt" style="font-size:clamp(36px,5vw,110px)"></div><p>${msg||'Утсан дээрх товчоо түрүүлж дар!'}</p>`
-   :phase==='talk'?`<div class="on" style="--tc:${TC[who]}">🎤 ${esc(TN[who])} хариулна</div><p>${msg||'Хариултаа утас руугаа хэлээрэй'}</p>`
+   :phase==='pick'?`<div class="on" style="--tc:${TC[who]}">${esc(TN[who])} хариулна</div><p>Хариултаа утсан дээрээ сонгоорой</p>`
    :`<div class="on" style="--tc:${who>=0?TC[who]:'var(--gold)'}">${msg}</div>`;
   app.innerHTML=`${head()}<div class="bq"><span><small class="mute" style="display:block;font-size:.45em">Асуулт ${qi+1}/${N}</small>${esc(q[0])}</span></div>
   <div class="bo">${opts.map((o,i)=>`<div class="opt${done?i===correct?' ok':bad.includes(i)?' bad':' dim':bad.includes(i)?' bad dim':''}">${esc(o)}</div>`).join('')}</div><div class="bs">${s}</div>`};
- const ask=()=>{q=next(kids&&qi%2?'k':'a');const o=shuffle([0,1,2,3]);opts=o.map(i=>q[i+1]);correct=o.indexOf(0);locked=[];bad=[];tone(784,.2,'triangle');open('')};
- const open=m=>{phase='open';who=-1;msg=m;timer(locked.length?STEAL:OPEN);BZ.n++;bzSet({phase:'open',n:BZ.n,teams:TN,opts,locked,mode:'talk',note:'',scores:ts});draw()};
- const won=t=>{phase='talk';who=t;tries=0;msg='';timer(TALK);BZ.s.phase='answer';tone(988,.25,'square',.08);draw()};
- const retry=note=>{tries++;const tap=tries>1;msg=esc(note);timer(TALK);bzSet({phase:'answer',mode:tap?'tap':'talk',note});draw()};
- const judge=(i,heard)=>{const h=heard?`«${esc(heard)}» `:'';
-  if(i===correct){ts[who]+=100;sGood();reveal(`${h}Зөв! ${esc(TN[who])} +100`);return}
+ const ask=()=>{q=next(lvs[qi%lvs.length]);const o=shuffle([0,1,2,3]);opts=o.map(i=>q[i+1]);correct=o.indexOf(0);locked=[];bad=[];tone(784,.2,'triangle');open('')};
+ const open=m=>{phase='open';who=-1;msg=m;timer(locked.length?STEAL:OPEN);BZ.n++;bzSet({phase:'open',n:BZ.n,teams:TN,opts:opts.map((o,i)=>bad.includes(i)?'':o),locked,mode:'tap',note:'',scores:ts});draw()};
+ const won=t=>{phase='pick';who=t;timer(PICK);BZ.s.phase='answer';tone(988,.25,'square',.08);draw()};
+ const judge=i=>{
+  if(i===correct){ts[who]+=100;sGood();reveal(`Зөв! ${esc(TN[who])} +100`);return}
   sBad();ts[who]=Math.max(0,ts[who]-50);locked.push(who);if(i>=0)bad.push(i);
-  const o=1-who,why=i>=0?`${h}Буруу! −50`:'Цаг дууслаа! −50';
+  const o=1-who,why=i>=0?'Буруу! −50':'Цаг дууслаа! −50';
   if(!locked.includes(o)&&BZ.phones[o]>0)open(`${why} Одоо <b style="color:${TC[o]}">${esc(TN[o])}</b> дарж хариулж болно`);
   else{who=-1;reveal(why)}};
  const reveal=m=>{phase='done';msg=m;bar.style.width='0';bzSet({phase:'wait',note:'',scores:ts,opts:[]});draw();later(()=>{qi++;qi<N?ask():finish()},4200)};
@@ -1072,14 +1189,10 @@ function playBuzz(){
   if(phase==='join'){count();return}
   if(d.n!==BZ.n)return;
   if(d.t==='won'&&phase==='open')won(d.team);
-  else if(phase!=='talk')return;
-  else if(d.t==='busy'){timer(15);msg='Хариултыг таньж байна…';draw()}
-  else if(d.t==='pick')judge(d.i);
-  else if(d.t==='heard'){const i=d.failed?-1:matchOpt(d.text,opts);
-   if(i>=0)judge(i,opts[i]);else{if(d.failed)tries=1;retry(tries?'Утсан дээрээ хариултаа дарна уу':'Сайн сонсогдсонгүй. Дахин тод хэлээрэй!')}}};
+  else if(d.t==='pick'&&phase==='pick'&&!bad.includes(d.i))judge(d.i)};
  const tick=()=>{if(S.phase!=='play')return;
-  if(phase==='open'||phase==='talk'){const left=(end-performance.now())/1000;bar.style.width=Math.max(0,left/span*100)+'%';const e=$('#bt');if(e)e.textContent=Math.ceil(Math.max(0,left));
-   if(left<=0){if(phase==='talk')judge(-1);else{sBad();who=-1;reveal('Хэн ч дарсангүй')}}}
+  if(phase==='open'||phase==='pick'){const left=(end-performance.now())/1000;bar.style.width=Math.max(0,left/span*100)+'%';const e=$('#bt');if(e)e.textContent=Math.ceil(Math.max(0,left));
+   if(left<=0){if(phase==='pick')judge(-1);else{sBad();who=-1;reveal('Хэн ч дарсангүй')}}}
   raf=requestAnimationFrame(tick)};
  keyFn=()=>phase==='join'?false:true;
  bzOpen();bzSet({phase:'lobby',teams:TN,scores:ts,locked:[],opts:[],note:'',n:BZ.n});join();raf=requestAnimationFrame(tick);
@@ -1121,13 +1234,13 @@ function setMode(m){
 /* Холбогдсон утсыг тоглогч болгоно. drop: салсан утсыг хасна (зөвхөн эхлэхээс өмнө) */
 function seat(drop){
  if(S.mode==='team'){
-  if(S.players.length!==2)S.players=[0,1].map(i=>({name:'',kid:false,color:['#ff4d5e','#4cc9f0'][i],score:0}));
+  if(S.players.length!==2)S.players=[0,1].map(i=>({name:'',lv:'a',color:['#ff4d5e','#4cc9f0'][i],score:0}));
   S.players.forEach((p,i)=>{p.name=S.teams[i]});return}
  if(drop)S.players=S.players.filter(p=>!p.pid||PH.people.some(q=>q.id===p.pid&&q.name));
  for(const q of named_()){
   if(S.players.some(p=>p.pid===q.id)||S.players.length>=8)continue;
   const c=PH.colors[q.id];
-  S.players.push({name:q.name,kid:!!q.kid,score:0,pid:q.id,color:c&&!S.players.some(p=>p.color===c)?c:PH.colors[q.id]=freeColor()})}
+  S.players.push({name:q.name,lv:lvOf(q),score:0,pid:q.id,color:c&&!S.players.some(p=>p.color===c)?c:PH.colors[q.id]=freeColor()})}
 }
 const joinUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'buzz.html?r='+BZ.code;
 function lobby(sel){
@@ -1135,10 +1248,10 @@ function lobby(sel){
  const team=S.mode==='team',live=BZ.up&&PH.v>1,n=S.players.length,ok=live&&(team?[0,1].every(i=>phonesOf(i).length):n>1);
  const qr=`<div class="lockq" id="jq">…</div>`;
  const tc=i=>`<div class="tcard" style="--tc:${['var(--red)','var(--blu)'][i]};flex:1"><h3>${esc(S.teams[i])}</h3><div class="mem">${phonesOf(i).map(p=>esc(p.name)).join('<br>')||'<span class="mute">Утас хүлээж байна…</span>'}</div>
-  <div class="row"><button class="f" data-a="tname" data-v="${i}" data-l="✎ ${esc(S.teams[i])}: нэр өөрчлөх">✎ Нэр</button><button class="f" data-a="kid" data-v="${i}" data-l="${esc(S.teams[i])}: ${S.players[i].kid?'хүүхдийн':'том хүний'} асуулт">${S.players[i].kid?'Хүүхдийн асуулт':'Том хүний асуулт'}</button></div></div>`;
+  <div class="row"><button class="f" data-a="tname" data-v="${i}" data-l="✎ ${esc(S.teams[i])}: нэр өөрчлөх">✎ Нэр</button><button class="f" data-a="kid" data-v="${i}" data-l="${esc(S.teams[i])}: ${lvTx(S.players[i])}">${lvTx(S.players[i])}</button></div></div>`;
  app.innerHTML=`<h2>Утасныхаа камераар QR-ийг уншуулаарай</h2>
  <p class="mute" id="lst">${!BZ.up?'Сервертэй холбогдож байна… Интернэтээ шалгаарай.':!live?'Утасны холболт түр ажиллахгүй байна. Буцаад зурагтын удирдлагаар тоглоно уу.':team?'Утсан дээрээ нэрээ бичээд багаа сонгоно.':'Утсан дээрээ нэрээ бичнэ. Утасгүй хүнийг доор нэмж болно: түүний ээлжийг зурагтын удирдлагаар эсвэл ахлагчийн утсаар тоглоно.'}</p>
- <div class="lob">${team?tc(0)+qr+tc(1):`${qr}<div class="ls">${S.players.map((p,i)=>`<div class="lp">${av(p)}<span>${esc(p.name)}<small>${p.pid?'📱 ':''}${p.kid?'Хүүхэд':'Том хүн'}</small></span>${p.pid?'':`<button class="f" data-a="kid" data-v="${i}" data-l="${esc(p.name)}: ${p.kid?'хүүхэд':'том хүн'}">${p.kid?'Хүүхэд':'Том хүн'}</button><button class="f" data-a="del" data-v="${i}" data-l="${esc(p.name)}: хасах">✕</button>`}</div>`).join('')}${n<8?`<div class="lp emp">${n?'+ Дараагийн тоглогч':'Утас хүлээж байна…'}</div>`:''}</div>`}</div>
+ <div class="lob">${team?tc(0)+qr+tc(1):`${qr}<div class="ls">${S.players.map((p,i)=>`<div class="lp">${av(p)}<span>${esc(p.name)}<small>${p.pid?'📱 ':''}${lvTx(p)}</small></span>${p.pid?'':`<button class="f" data-a="kid" data-v="${i}" data-l="${esc(p.name)}: ${lvTx(p)}">Нас</button><button class="f" data-a="del" data-v="${i}" data-l="${esc(p.name)}: хасах">✕</button>`}</div>`).join('')}${n<8?`<div class="lp emp">${n?'+ Дараагийн тоглогч':'Утас хүлээж байна…'}</div>`:''}</div>`}</div>
  <div class="row"><button class="f" data-a="mode">Буцах</button>${!team&&n<8?'<button class="f" data-a="addnp">+ Утасгүй тоглогч</button>':''}<button class="f${ok?' pri':''}" data-a="lgo">${team?'Эхлэх':`Эхлэх (${n} тоглогч)`}</button></div>`;
  if(live)drawQR(joinUrl(),$('#jq'));
  focusFirst(sel||'[data-a=lgo]');
@@ -1158,8 +1271,8 @@ function qrOv(){
 const bzTx=o=>{if(BZ.up)BZ.ws.send(JSON.stringify(o))};
 function onPeople(list){
  PH.people=list;if(!PH.on)return;
- const key=JSON.stringify([S.mode,list.map(p=>[p.id,p.name,p.kid,p.team])]),same=key===PH.key;PH.key=key;
- if(S.mode==='solo')list.forEach(q=>{const p=q.name&&S.players.find(p=>p.pid===q.id);if(p){p.name=q.name;p.kid=!!q.kid}});
+ const key=JSON.stringify([S.mode,list.map(p=>[p.id,p.name,lvOf(p),p.team])]),same=key===PH.key;PH.key=key;
+ if(S.mode==='solo')list.forEach(q=>{const p=q.name&&S.players.find(p=>p.pid===q.id);if(p){p.name=q.name;p.lv=lvOf(q)}});
  if(PAD&&PAD.k==='buzz')assignTeams();
  if(S.phase==='setup'&&!document.querySelector('.ov')){if(!same||!$('#jq img'))lobby()}
  else if(['menu','board'].includes(S.phase))seat();
@@ -1227,7 +1340,6 @@ function sync(){
 function phAct(d){
  if(!PH.on)return;sync();
  if(d.a==='menu'){if(d.id===PH.host&&['intro','handoff','play','result','board'].includes(S.phase))pauseMenu();return}
- if(d.a==='bzgo'){if(d.id===PH.host&&PAD&&PAD.k==='buzz')ACT.bzgo();return}
  if(d.n!==PH.n||!PH.ids.includes(d.id))return;
  if(PH.mir){const e=PH.els[d.v];if(!e||!e.isConnected||!e.dataset.a||e.dataset.a==='buy')return;
   if(e.dataset.a==='play'&&S.phase==='handoff')PH.claim=d.id;
@@ -1298,7 +1410,7 @@ function pauseMenu(){
 }
 
 /* ---------- Үйлдлүүд ---------- */
-const PLAY={word:playWord,eng:()=>playQuiz(EK,EA,'ek','ea',4),quiz:()=>playQuiz(),spin:playSpin,mem:playMem,move:playMove,math:playMath,time:playTime,buzz:playBuzz};
+const PLAY={word:playWord,eng:()=>playQuiz({k:EK,t:ET,a:EA},'e',4),quiz:()=>playQuiz(),spin:playSpin,mem:playMem,move:playMove,math:playMath,time:playTime,buzz:playBuzz};
 const ACT={
  mode:()=>{closeOv();modeScreen()},setMode,lgo:lobbyGo,qr:()=>{closeOv();qrOv()},
  addnp:()=>{if(S.players.length<8){let k=1;while(S.players.some(p=>p.name==='Зочин '+k))k++;S.players.push({...newPlayer(0),name:'Зочин '+k,color:freeColor()});lobby('[data-a=addnp]')}},
@@ -1313,7 +1425,7 @@ const ACT={
  typedTeam:v=>{const n=$('#tn').value.trim();if(n)S.teams[+v]=n;named(v)},
  add:()=>{S.players.push(newPlayer(S.players.length));S.players.at(-1).color=COLORS.find(c=>!S.players.slice(0,-1).some(p=>p.color===c));setup();focusFirst('[data-a=add]')||0},
  del:v=>{S.players.splice(+v,1);setup()},
- kid:v=>{S.players[+v].kid=!S.players[+v].kid;setup();focusFirst(`[data-a=kid][data-v="${v}"]`)},
+ kid:v=>{S.players[+v].lv={k:'t',t:'a',a:'k'}[S.players[+v].lv];setup();focusFirst(`[data-a=kid][data-v="${v}"]`)},
  pickName:v=>pickName(+v),
  setName:v=>{const[i,n]=v.split('|');S.players[+i].name=n;closeOv();setup();focusFirst(`[data-a=pickName][data-v="${i}"]`)},
  typed:v=>{const n=$('#nm').value.trim();if(n)S.players[+v].name=n;closeOv();setup();focusFirst(`[data-a=pickName][data-v="${v}"]`)}
@@ -1397,7 +1509,7 @@ addEventListener('keydown',e=>{
 /* ---------- Хадгалалт ---------- */
 const H=window.claude?.hot;
 H?.snapshot(()=>({teams:S.teams,players:S.players,round:S.round,played:S.played,wlev:S.wlev,games:S.games,inGame:S.started}));
-const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players;if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),a:shuffle(QA)};S.last={};menu();return}}title()};
+const boot=d=>{if(d&&d.players&&d.players.length){S.players=d.players.map(p=>({...p,lv:lvOf(p)}));if(d.teams)S.teams=d.teams;S.round=d.round|0;S.played=d.played||{};S.wlev=d.wlev|0;S.games=d.games|0;if(d.inGame){S.started=true;pool={k:shuffle(QK),t:shuffle(QT),a:shuffle(QA)};S.last={};menu();return}}title()};
 H?.ready?H.ready(boot):boot(H?.data??{});
 /* buy.html-ийн «Үнэгүй туршиж үзэх»: тохиргоо, цэс алгасаад Асуулт хариултыг шууд эхлүүлнэ (./?try) */
 if(/[?&]try\b/.test(location.search)){history.replaceState(null,'',location.pathname);if(!unlocked()&&canPlay('quiz')){
