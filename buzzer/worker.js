@@ -1,9 +1,11 @@
 /*
- * «Түрүүлж дар» тоглоомын сервер (Cloudflare Worker + Durable Object)
+ * Утасны удирдлага ба «Түрүүлж дар» тоглоомын сервер (Cloudflare Worker + Durable Object)
  *
  * Зурагт, утаснууд нэг «өрөө»-нд WebSocket-ээр холбогдоно.
  *   GET  /room/:code/ws?role=tv&key=…            зурагт (эхний холболтын key өрөөг эзэмшинэ)
- *   GET  /room/:code/ws?role=phone&team=0|1&id=… багийн утас
+ *   GET  /room/:code/ws?role=phone&team=0|1&id=… багийн утас (зөвхөн «Түрүүлж дар»)
+ *   GET  /room/:code/ws?role=phone&v=2&id=…      бүх тоглоомыг удирддаг утас: зурагтын илгээсэн дэлгэцийг
+ *                                                үзүүлж, даралтыг зурагт руу дамжуулна. Дүрмийг зурагт мэднэ.
  *   POST /room/:code/speech?id=…                 хариулах эрхтэй утасны бичлэг (WAV) → текст
  *
  *   POST /hit/:step                              нэргүй тоолуур: сайтын нэг алхамд хүрсэн төхөөрөмж +1
@@ -18,6 +20,7 @@ const MAX_AUDIO = 400 * 1024; // 16 кГц моно WAV ≈ 12 секунд
 const MAX_TRIES = 4;          // нэг эрх дээр яриа таних дээд тоо
 const ROOM_TTL = 12 * 3600 * 1000;
 const STEPS = ['buy', 'buy_fb', 'copy', 'check', 'paid', 'game', 'game_tv', 'menu', 'try', 'try_end', 'lock', 'to_buy'];
+const VERSION = 2;
 const STATE_KEYS = ['phase', 'n', 'teams', 'locked', 'opts', 'mode', 'note', 'scores'];
 
 export default {
@@ -91,28 +94,35 @@ export class Room {
       this.ctx.getWebSockets('tv').forEach(w => close(w));
       this.ctx.acceptWebSocket(ws, ['tv']);
       ws.serializeAttachment({ role });
-      ws.send(JSON.stringify({ t: 'hello', state: this.view(), phones: this.phones() }));
+      ws.send(JSON.stringify({ t: 'hello', v: VERSION, state: this.view(), phones: this.phones(), people: this.people() }));
+      this.toPads({ t: 'tv', up: true });
     } else {
-      const id = (q.get('id') || '').slice(0, 40), team = q.get('team') === '1' ? 1 : 0;
+      const id = (q.get('id') || '').slice(0, 40), v = q.get('v') === '2' ? 2 : 1;
+      const team = v === 2 ? teamOf(q.get('team')) : q.get('team') === '1' ? 1 : 0;
       if (!this.s) return refuse('gone');
       if (id.length < 8) return refuse('denied');
       const others = this.ctx.getWebSockets('phone');
-      others.filter(w => w.deserializeAttachment().id === id).forEach(w => close(w));
+      // v2 утсанд «өөр цонхонд нээгдсэн» гэж хэлнэ, эс бөгөөс хоёр цонх ээлжлэн бие биеэ салгана
+      others.filter(w => w.deserializeAttachment().id === id).forEach(w => { if (w.deserializeAttachment().v === 2) send([w], { t: 'moved' }); close(w); });
       if (others.length >= 20) return refuse('full');
       this.ctx.acceptWebSocket(ws, ['phone']);
-      ws.serializeAttachment({ role, team, id, ready: q.get('ready') === '1' });
+      ws.serializeAttachment({ role, v, team, id, ready: q.get('ready') === '1', ...(v === 2 ? who(q.get('name'), q.get('kid') === '1') : {}) });
       ws.send(JSON.stringify(this.view()));
-      this.toTV({ t: 'phones', phones: this.phones() });
+      if (v === 2 && !this.live('tv').length) send([ws], { t: 'tv', up: false });
+      this.changed();
     }
     return new Response(null, { status: 101, webSocket: client });
   }
 
   webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > 4000 || !this.s) return;
-    let d; try { d = JSON.parse(raw); } catch { return; }
+    if (typeof raw !== 'string' || !this.s) return;
     const a = ws.deserializeAttachment(), s = this.s;
-    if (a.gone) return;
+    if (a.gone || raw.length > (a.role === 'tv' ? 64000 : 4000)) return;
+    let d; try { d = JSON.parse(raw); } catch { return; }
+    if (!d || typeof d !== 'object') return;
     if (a.role === 'tv') {
+      if (d.t === 'pads' && Array.isArray(d.m)) return this.pads(d.m);
+      if (d.t === 'team' && Array.isArray(d.m)) return this.assign(d.m);
       if (d.t !== 'set' || !d.s) return;
       for (const k of STATE_KEYS) if (k in d.s) s[k] = d.s[k];
       if (s.phase !== 'answer') { s.win = null; s.tries = 0; }
@@ -121,7 +131,10 @@ export class Room {
       return;
     }
     // Микрофоноо зөвшөөрч «Бэлэн!» дарсан утсыг л холбогдсонд тооцно
-    if (d.t === 'ready') { ws.serializeAttachment({ ...a, ready: true }); this.toTV({ t: 'phones', phones: this.phones() }); return; }
+    if (d.t === 'ready') { ws.serializeAttachment({ ...a, ready: d.v !== false }); this.changed(); return; }
+    if (a.v === 2 && d.t === 'me') { ws.serializeAttachment({ ...a, ...who(d.name, d.kid === true), team: teamOf(d.team) }); this.changed(); return; }
+    if (a.v === 2 && d.t === 'act') { this.toTV({ t: 'act', id: a.id, n: d.n, a: String(d.a || '').slice(0, 12), v: Number(d.v) || 0 }); return; }
+    if (a.team !== 0 && a.team !== 1) return;
     if (d.n !== s.n) return;
     // Мессежүүд энд нэг нэгээр орж ирдэг тул эхний даралт л «open» төлөвийг олж авна
     if (d.t === 'buzz' && s.phase === 'open' && !s.locked.includes(a.team)) {
@@ -140,7 +153,20 @@ export class Room {
   left(ws) {
     const a = ws.deserializeAttachment();
     close(ws);
-    if (a.role === 'phone') this.toTV({ t: 'phones', phones: this.phones() });
+    if (a.role === 'phone') this.changed();
+    else if (!this.live('tv').length) this.toPads({ t: 'tv', up: false });
+  }
+
+  // Зурагтаас утас тус бүрд өөр дэлгэц: [[id, дэлгэц], …]
+  pads(list) {
+    const by = new Map(this.live('phone').map(w => [w.deserializeAttachment(), w]).filter(([a]) => a.v === 2).map(([a, w]) => [a.id, w]));
+    for (const x of list) if (Array.isArray(x) && by.has(x[0])) send([by.get(x[0])], x[1]);
+  }
+  // «Хүн бүр» горимд «Түрүүлж дар»-ын багийг зурагт хуваарилна: [[id, баг], …]
+  assign(list) {
+    const m = new Map(list.filter(Array.isArray));
+    for (const w of this.live('phone')) { const a = w.deserializeAttachment(); if (a.v === 2 && m.has(a.id)) w.serializeAttachment({ ...a, team: teamOf(m.get(a.id)) }); }
+    this.changed();
   }
 
   async alarm() {
@@ -175,11 +201,16 @@ export class Room {
   view() { const { key, tries, ...v } = this.s; return { t: 'state', ...v }; }
   save() { this.ctx.storage.put('s', this.s); }
   live(tag) { return this.ctx.getWebSockets(tag).filter(w => !w.deserializeAttachment().gone); }
-  phones() { const c = [0, 0]; this.live('phone').map(w => w.deserializeAttachment()).filter(a => a.ready).forEach(a => c[a.team]++); return c; }
+  phones() { const c = [0, 0]; this.live('phone').map(w => w.deserializeAttachment()).filter(a => a.ready && a.team >= 0).forEach(a => c[a.team]++); return c; }
+  people() { return this.live('phone').map(w => w.deserializeAttachment()).filter(a => a.v === 2).map(({ id, name, kid, team, ready }) => ({ id, name, kid, team, ready })); }
+  changed() { this.toTV({ t: 'phones', phones: this.phones(), people: this.people() }); }
+  toPads(o) { send(this.live('phone').filter(w => w.deserializeAttachment().v === 2), o); }
   toTV(o) { send(this.live('tv'), o); }
   toPhones() { send(this.live('phone'), this.view()); }
 }
 
+const teamOf = t => String(t) === '0' ? 0 : String(t) === '1' ? 1 : -1;
+const who = (name, kid) => ({ name: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 14), kid });
 function send(list, o) { const m = JSON.stringify(o); for (const w of list) try { w.send(m); } catch {} }
 // Хаагдаж байгаа холболтыг тоололт, илгээлтээс шууд хасна
 function close(w) { try { w.serializeAttachment({ ...w.deserializeAttachment(), gone: true }); w.close(1000, 'bye'); } catch {} }
