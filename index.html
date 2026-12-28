@@ -100,7 +100,9 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .18em var(--g
 .lc{font-family:Rubik;font-weight:800;font-size:clamp(40px,6vw,130px);letter-spacing:.18em;color:var(--gold);font-variant-numeric:tabular-nums;margin:1vh 0 0 .25em}
 .lockw{display:flex;gap:5vw;align-items:center;justify-content:center;flex-wrap:wrap}
 .lockq{background:#fff;border-radius:1em;padding:1.5vh;width:min(28vh,24vw);height:min(28vh,24vw);margin:2vh auto 1vh;display:grid;place-items:center;color:#170f45;font:800 3em Rubik}
-@media(orientation:portrait) and (max-width:700px){.lockw .tvb{display:none}.lockw .pay{order:-1}#app>.lkt{display:none}}
+@media(orientation:portrait) and (max-width:700px){.lockw .tvb{display:none}.lockw .pay{order:-1;max-width:none!important;width:100%}#app>.lkt{display:none}
+ .lockw .buy1{font-size:1.15em;width:100%;padding:.9em .5em}.lockw .pr1{font:800 2.6em/1.1 Rubik,sans-serif;color:var(--gold);margin:1.5vh 0 .5vh}.lockw .li1{text-align:left;margin:2vh auto;padding-left:1.2em;max-width:20em;line-height:1.5}
+ .lockw .old,.lockw+.hint{display:none}.lockw:not(.paid) .num{display:none}.lockw.paid .shk{display:none}}
 @media not all and (orientation:portrait) and (max-width:700px){.lockw .phb{display:none}}
 .lockq img{width:100%;height:100%;image-rendering:pixelated}
 .mt{position:fixed;width:min(15vh,11vw);height:min(15vh,11vw);border-radius:1.2em;background:var(--card);border:.18em solid rgba(255,255,255,.2);display:grid;place-items:center;font:800 min(9vh,6.5vw)/1 Rubik,sans-serif;color:var(--mute);transition:transform .12s,background .12s,border-color .12s}
@@ -1356,7 +1358,7 @@ function board(){
  clearAll();S.phase='board';const R=ranked(),max=Math.max(1,...S.players.map(p=>p.score)),r=ROUNDS[S.round],wnext=S.started&&r.id==='word'&&S.wlev>0&&S.wlev<WLEV&&Object.keys(S.last).length;
  app.innerHTML=`<div class="tag">${r.id==='word'&&S.wlev>0&&Object.keys(S.last).length?`Үгийн сүлжээ ${S.wlev}/${WLEV} дууслаа`:r.name}</div><h2>Онооны самбар</h2>
  <div class="board">${R.map(({p,rank})=>{const i=S.players.indexOf(p),g=S.last[i];return`<div class="br${rank===1&&p.score>0?' first':''}"><span class="rk">${rank}</span>${av(p)}<span class="nm">${esc(p.name)}</span><div class="tr"><i style="width:0;background:${p.color}" data-w="${p.score/max*100}"></i></div><b>${p.score}${g!=null?`<span class="plus">+${g}</span>`:''}</b></div>`}).join('')}</div>
- <div class="row">${wnext?`<button class="f pri" data-a="pickGame" data-v="${S.round}">Дараагийн сүлжээ (${S.wlev+1}/${WLEV})</button>`:''}<button class="f${wnext?'':' pri'}" data-a="menu">Тоглоом сонгох</button>${unlocked()?'':`<button class="f" data-a="lock">Бүх ${ROUNDS.length} тоглоомыг нээх</button>`}<button class="f" data-a="final">Ялагчийг зарлах</button></div>`;
+ <div class="row">${wnext?`<button class="f pri" data-a="pickGame" data-v="${S.round}">Дараагийн сүлжээ (${S.wlev+1}/${WLEV})</button>`:''}<button class="f${wnext?'':' pri'}" data-a="menu">Тоглоом сонгох</button>${unlocked()?'':`<button class="f" data-a="lock">Бүх ${ROUNDS.length} тоглоом · 9,900₮</button>`}<button class="f" data-a="final">Ялагчийг зарлах</button></div>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('.tr i').forEach(e=>e.style.width=e.dataset.w+'%')));
  focusFirst();
 }
@@ -1418,7 +1420,7 @@ const ACT={
  setup,start,handoff,next,board,final,closeOv,
  home:()=>{closeOv();title()},
  play:()=>{clearAll();S.phase='play';const id=ROUNDS[S.round].id;if(!ROUNDS[S.round].team)PH.who=[S.order[S.turn]];if(S.turn===0){if(!canPlay(id)){lockScreen();return}markTried(id);S.games++}PLAY[id]();if(S.turn===0)S.played[id]=(S.played[id]||0)+1},
- menu,lock:()=>{closeOv();lockScreen()},buy:()=>{hit('to_buy');location.href=buyUrl()+'#pay'},
+ menu,lock:()=>{closeOv();lockScreen()},lkpaid:()=>{$('.lockw').classList.add('paid');$('.num').scrollIntoView({behavior:'smooth',block:'center'})},buy:()=>{hit('to_buy');location.href=buyUrl()+'#pay'},
  pickGame:v=>{if(!canPlay(ROUNDS[+v].id)){lockScreen('Энэ тоглоом бүрэн хувилбарт нээгдэнэ');return}S.round=+v;roundIntro()},
  tname:v=>teamName(+v),
  setTeam:v=>{const[i,n]=v.split('|');S.teams[+i]=n;named(i)},
@@ -1470,11 +1472,14 @@ function lockScreen(msg){
  const short=location.hostname==='richsuzy89-debug.github.io'?'is.gd/gerbulavah':buyUrl().replace(/^https?:\/\//,'');
  app.innerHTML=`<h2 class="lkt">Утасны дугаараа оруулна уу</h2>
  <p class="mute lkt" style="margin-top:1vh">Тоглоомыг худалдаж авахдаа гүйлгээний утгад бичсэн дугаар</p>
- <div class="lockw"><div><p class="phb" style="margin:0 0 1vh">Төлсөн бол утасны дугаараа оруулна</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
+ <div class="lockw"><div class="num"><p class="phb" style="margin:0 0 1vh">Төлсөн бол утасны дугаараа оруулна</p><div class="lc" id="lc"></div><div class="fb" id="lm" style="font-size:.9em">${esc(msg||'')}</div>
  <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="f${k==='OK'?' pri':''}" data-a="lk" data-v="${k}">${k}</button>`).join('')}</div></div>
- <div class="pay" style="max-width:max(30vw,280px)"><div class="phb"><h2>Бүх ${ROUNDS.length} тоглоомыг нээе</h2><p class="mute" style="margin:1vh 0">Нэг удаа төлөөд хүссэнээрээ тоглоно. Утас, зурагт хоёр дээрээ нээж болно.</p></div>
- <div class="tvb"><p style="margin:0 0 1vh">Худалдаж аваагүй юу?</p><div class="lockq" id="lq"></div>
- <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p></div><div class="row" style="font-size:.75em"><button class="f" data-a="home">Буцах</button><button class="f pri" data-a="buy">Худалдан авах</button></div></div></div>
+ <div class="pay" style="max-width:max(30vw,280px)"><div class="phb"><h2>Бүх ${ROUNDS.length} тоглоомыг нээе</h2><div class="pr1">9,900₮</div><p style="margin:0">нэг удаа төлөөд хүссэнээрээ тоглоно</p>
+ <ul class="li1"><li>2–8 хүн, 2 баг болж ч болно</li><li>Утас, зурагт хоёр дээрээ нээнэ</li><li>Дансаар шилжүүлмэгц ихэвчлэн 1–2 минутад нээгдэнэ</li></ul>
+ <button class="f pri buy1" data-a="buy">9,900₮-өөр бүгдийг авах</button>
+ <div class="row shk" style="margin-top:2vh;font-size:.8em"><button class="f" data-a="home">Буцах</button><button class="f" data-a="lkpaid">Төлсөн, дугаараа оруулах</button></div></div>
+ <div class="tvb"><p style="margin:0 0 1vh">Бүх ${ROUNDS.length} тоглоом <b class="gold">9,900₮</b>, нэг удаа</p><div class="lockq" id="lq"></div>
+ <p class="mute" style="font-size:.8em">Утсаараа уншуулах эсвэл<br><span class="gold">${esc(short)}</span><br>хаягаар орж худалдан авна</p></div><div class="row old" style="font-size:.75em"><button class="f" data-a="home">Буцах</button><button class="f pri" data-a="buy">Худалдан авах</button></div></div></div>
  ${hint('Удирдлагын тоон товч эсвэл <span class="k">▲▼◀▶</span> + <span class="k">OK</span>')}`;
  drawCode();focusFirst();drawQR(buyUrl());
 }
