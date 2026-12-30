@@ -44,10 +44,11 @@ label{font-size:15px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--gold);animation:p 1s infinite alternate}
 @keyframes p{to{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.payhead{margin:26px 0 0;scroll-margin-top:12px}
 .kv{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .kv span{width:96px;flex:none;font-size:13px}
 .kv b{flex:1;overflow-wrap:anywhere}
-.cp{display:inline-block;width:auto;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid rgba(255,255,255,.25)}
+.cp{display:inline-block;width:auto;flex:none;font-size:14px;padding:10px 11px;white-space:nowrap;border-radius:8px;background:var(--card);border:1px solid rgba(255,255,255,.25)}
 .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -20px;padding:0 20px 8px}
 .shots figure{flex:0 0 86%;margin:0;scroll-snap-align:center}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:4px solid #05031a}
@@ -89,9 +90,8 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
       <a class="btn sec" href="#pay">9,900₮-өөр бүгдийг авах</a>
     </div>
     <p class="mute">Энэ утсаараа шууд туршиж болно. Зурагтаар бол браузерт нь <span class="url">is.gd/gerbul</span> гэж бичнэ. Азын хүрд, Асуулт хариулт хоёрыг нэг нэг удаа үнэгүй тоглоно.</p>
-    <div class="card" id="pay">
-      <div class="price" id="price">9,900₮</div>
-      <div class="mute">нэг удаа төлнө</div>
+    <div class="card">
+      <h2 style="margin-top:0">Юу авах вэ</h2>
       <ul>
         <li>2–8 тоглогч, хүүхэд томчууд хамт</li>
         <li>9 тоглоом: асуулт хариулт, санах ой, зааж үз, хурдан тооцоо, цагийн мэдрэмж, үгийн сүлжээ, азын хүрд, англи хэл, түрүүлж дар (2 баг, утсаараа)</li>
@@ -100,23 +100,25 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
         <li>Апп суулгах шаардлагагүй: зурагтын браузерт нээнэ</li>
       </ul>
     </div>
+    <div id="pay" class="payhead"><div class="price" id="price">9,900₮</div><div class="mute">нэг удаа төлөөд хүссэнээрээ тоглоно</div></div>
     <div id="bankbox" hidden>
-      <h2>Дансаар шилжүүлэх</h2>
-      <p class="mute">Зурагт дээрээ туршаад ажиллаж байгааг нь хараад төлөөрэй.</p>
+      <h2 style="margin-top:.6em">1. Банкныхаа аппаар шилжүүлнэ</h2>
       <div class="card" style="margin-top:8px">
         <div class="kv"><span class="mute">Банк</span><b id="bkname"></b></div>
         <div class="kv"><span class="mute">Данс</span><b id="bkacc"></b><button class="cp" data-copy="bkacc">Хуулах</button></div>
         <div class="kv"><span class="mute">Хүлээн авагч</span><b id="bkholder"></b></div>
         <div class="kv"><span class="mute">Дүн</span><b id="bkamt"></b><button class="cp" data-copy="bkamt">Хуулах</button></div>
-        <div class="kv"><span class="mute">Гүйлгээний утга</span><b class="gold">Таны утасны дугаар</b></div>
+        <div class="kv"><span class="mute">Гүйлгээний утга</span><b class="gold">Өөрийн 8 оронтой утасны дугаар</b></div>
       </div>
-      <p><b>Анхаар:</b> гүйлгээний утга дээр зөвхөн <b>8 оронтой утасны дугаараа</b> бичнэ. Төлбөр орсон даруйд энэ дугаараар тоглоом нээгдэнэ.</p>
-      <label for="bkphone">Гүйлгээний утгад бичсэн утасны дугаар</label>
+      <h2>2. Утасны дугаараа энд бичнэ</h2>
+      <label for="bkphone">Гүйлгээний утгад бичсэн дугаартаа адилхан</label>
       <input id="bkphone" inputmode="numeric" maxlength="8" placeholder="99112233" autocomplete="tel">
       <button id="bkcheck">Төлбөрөө төлсөн, шалгах</button>
       <div id="bkwait" class="wait" hidden><span class="dot"></span><span>Төлбөр орохыг хүлээж байна… Ихэвчлэн 1-2 минут болно.</span></div>
       <div id="bkerr" class="err" hidden></div>
-      <p class="mute" style="font-size:14px">Өмнө нь төлсөн бол дугаараа оруулаад товч дарахад шууд нээгдэнэ.</p>
+      <h2>3. Зурагтаа нээнэ</h2>
+      <p>Зурагтын браузерт <span class="url">is.gd/gerbul</span> нээгээд утасны дугаараа оруулна. Бүх 9 тоглоом нээгдэнэ.</p>
+      <p class="mute" style="font-size:14px">Зурагт дээр чинь ажиллахыг төлөхөөсөө өмнө ижил хаягаар үнэгүй шалгаж болно. Өмнө нь төлсөн бол дугаараа оруулаад дээрх товчийг дарна.</p>
     </div>
     <div id="qpaybox">
     <label for="phone">Утасны дугаар (заавал биш, код алдвал сэргээхэд хэрэгтэй)</label>
@@ -246,8 +248,11 @@ a.sec{background:var(--card);border:2px solid rgba(255,255,255,.2)}
       try{$('bkphone').value=localStorage.getItem('gb_phone')||''}catch(e){}
     }
   }).catch(function(){});
-  document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;hit('copy');var t=$(b.getAttribute('data-copy')).textContent;
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Хуулсан'},function(){b.textContent=t})});
+  /* Facebook-ийн дотоод браузерт clipboard API хаалттай байж болно: textarea-аар хуулж, болохгүй бол дугаарыг тэмдэглэнэ */
+  function copyOld(t){var a=document.createElement('textarea'),ok=false;a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+  document.addEventListener('click',function(e){var b=e.target.closest('.cp');if(!b)return;hit('copy');var el=$(b.getAttribute('data-copy')),t=el.textContent;
+    var done=function(){b.textContent='Хуулсан';setTimeout(function(){b.textContent='Хуулах'},2500)},old=function(){if(copyOld(t))done();else getSelection().selectAllChildren(el)};
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,old);else old()});
   function bkCheck(){
     api('/api/phone/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:bkPhone})}).then(function(d){
       say('bkerr','');
